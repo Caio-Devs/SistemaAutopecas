@@ -3,7 +3,17 @@
 // CARWEAR - GERENCIAMENTO DO LAYOUT
 // ==================================================
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
+    let usuario;
+    try { usuario=await window.CarWear.api.get("/api/auth/me"); } catch(e) { location.replace("/login.html"); return; }
+    window.CarWear.usuario=usuario;
+    const admin=usuario.perfil==="administrador";
+    const permitidas=new Set(["produtos","estoque","vendas","clientes","fornecedores","categorias","relatorios","alertas"]);
+    document.querySelector(".user-info strong").textContent=usuario.nome;
+    document.querySelector(".user-info span").textContent=admin?"Administrador":"Operador";
+    const sair=document.querySelector(".logout"); sair.disabled=false; sair.onclick=async()=>{try{await window.CarWear.api.post("/api/auth/logout",{});location.replace("/login.html");}catch(e){alert(e.message);}};
+    document.querySelectorAll(".menu-item[data-page]").forEach(b=>{if(!admin&&!permitidas.has(b.dataset.page)) b.classList.add("d-none");});
+
 
     const sidebar = document.getElementById("sidebar");
     const toggleSidebar = document.getElementById("toggleSidebar");
@@ -130,7 +140,7 @@ document.addEventListener("DOMContentLoaded", () => {
             item => item.dataset.page === pageId
         );
 
-        if (!selectedButton) {
+        if (!selectedButton || (!admin && !permitidas.has(pageId))) {
             return;
         }
 
@@ -187,6 +197,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
         try {
 
+            if (!admin && pageId === "relatorios") {
+                const vendas=await window.CarWear.api.get("/api/vendas/minhas");
+                if(request.signal.aborted)return;
+                const C=window.CarWear;
+                pageContent.innerHTML=`<div class="content-card"><h2>Minhas vendas</h2><p>Últimas 500 vendas registradas por você.</p><table class="table"><thead><tr><th>Venda</th><th>Data</th><th>Total</th></tr></thead><tbody>${vendas.map(v=>`<tr><td>${C.esc(v.id_venda)}</td><td>${C.esc(C.dataHora(v.data_venda))}</td><td>${C.moeda(v.valor_total)}</td></tr>`).join("")||"<tr><td colspan=3>Nenhuma venda registrada.</td></tr>"}</tbody></table></div>`;return;
+            }
+            if(!admin && ["vendas","clientes","fornecedores","categorias","alertas"].includes(pageId)){pageContent.innerHTML="<div class=\"content-card\"><h2>Módulo em desenvolvimento</h2><p>Disponível após integração das funcionalidades.</p></div>";return;}
             const response = await fetch(
                 `pages/${pageId}.html`,
                 {
@@ -539,7 +556,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     updateMenuAccessibility();
 
-    navigateTo("dashboard");
+    navigateTo(admin?"dashboard":"produtos");
 
     console.log("CarWear - Interface modular carregada.");
 
