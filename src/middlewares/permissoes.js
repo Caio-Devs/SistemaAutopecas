@@ -1,0 +1,5 @@
+const operador = new Set(["consultar_produtos","consultar_estoque","movimentar_estoque","registrar_venda","consultar_clientes","cadastrar_cliente","editar_cliente","inativar_cliente","consultar_fornecedores","consultar_categorias","consultar_vendas_proprias","consultar_alertas"]);
+const admin = new Set([...operador,"cadastrar_produto","editar_produto","inativar_produto","alterar_preco","cancelar_venda","gerenciar_fornecedores","gerenciar_categorias","gerenciar_funcionarios","gerenciar_despesas","consultar_relatorios","consultar_abc","alterar_configuracoes","recarregar_avl"]);
+function permitido(u,acao) { return u?.autenticado===true && u?.ativo===true && (u.perfil==="administrador"?admin:u.perfil==="operador"?operador:new Set()).has(acao); }
+function exigir(acao) { return (req,res,next)=>{if(!req.usuario) return res.status(401).json({erro:"Faça login."}); if(!permitido(req.usuario,acao)) return res.status(403).json({erro:"Sem permissão para esta operação."}); next();}; }
+module.exports={permitido,exigir};
