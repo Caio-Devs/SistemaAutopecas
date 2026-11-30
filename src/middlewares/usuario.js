@@ -1,14 +1,3 @@
-// =====================================================================
-// Usuário que está fazendo a operação.
-// TEMPORÁRIO: enquanto o login não estiver pronto, todas as operações
-// são feitas pelo usuário padrão (USUARIO_PADRAO_ID, normalmente o admin).
-// Quando o login existir, este middleware deve ler o usuário da sessão
-// e recusar quem não estiver logado.
-// =====================================================================
-
-function usuarioAtual(req, res, next) {
-    req.usuario = req.usuario || { idUsuario: Number(process.env.USUARIO_PADRAO_ID) || 1 };
-    next();
-}
-
-module.exports = { usuarioAtual };
+const auth=require("../services/autenticacao");
+async function usuarioAtual(req,res,next){try{req.usuario=await auth.usuario(req);if(!req.usuario)return res.status(401).json({erro:"Faça login."});res.set("Cache-Control","no-store");if(!["GET","HEAD","OPTIONS"].includes(req.method)&&req.get("Sec-Fetch-Site")==="cross-site")return res.status(403).json({erro:"Origem não permitida."});next();}catch(e){next(e);}}
+module.exports={usuarioAtual};
