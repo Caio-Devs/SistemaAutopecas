@@ -127,7 +127,7 @@ document.addEventListener("DOMContentLoaded", () => {
     async function navigateTo(pageId) {
 
         const selectedButton = Array.from(menuItems).find(
-            item => item.dataset.page === pageId
+            item => item.dataset.page === pageId && !item.hidden
         );
 
         if (!selectedButton) {
@@ -534,13 +534,85 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // ==================================================
-    // INICIALIZAÇÃO DO SISTEMA
+    // SESSÃO, PERFIL E INICIALIZAÇÃO DO SISTEMA
     // ==================================================
 
-    updateMenuAccessibility();
+    const PAGINAS_OPERADOR = new Set(["vendas", "produtos", "estoque", "clientes"]);
+    const btnLogout = document.getElementById("btnLogout");
+    const userName = document.getElementById("userName");
+    const userRole = document.getElementById("userRole");
 
-    navigateTo("dashboard");
+    if (btnLogout) {
+        btnLogout.addEventListener("click", async () => {
+            btnLogout.disabled = true;
+            try {
+                await fetch("/api/auth/logout", { method: "POST" });
+            } catch (erro) {
+                // Mesmo em falha de rede, redireciona para login
+            }
+            window.location.replace("/login");
+        });
+    }
 
-    console.log("CarWear - Interface modular carregada.");
+    function aplicarPermissoesMenu(perfil) {
+        if (perfil === "Administrador") return;
+
+        menuItems.forEach((item) => {
+            if (!PAGINAS_OPERADOR.has(item.dataset.page)) {
+                item.hidden = true;
+            }
+        });
+
+        // Oculta títulos de seção sem nenhum item visível logo abaixo
+        const menuNav = sidebar.querySelector(".sidebar-menu");
+        if (!menuNav) return;
+
+        menuNav.querySelectorAll(".menu-title").forEach((titulo) => {
+            let proximo = titulo.nextElementSibling;
+            let temItemVisivel = false;
+            while (proximo && !proximo.classList.contains("menu-title")) {
+                if (proximo.classList.contains("menu-item") && !proximo.hidden) {
+                    temItemVisivel = true;
+                    break;
+                }
+                proximo = proximo.nextElementSibling;
+            }
+            titulo.hidden = !temItemVisivel;
+        });
+    }
+
+    async function iniciarSistema() {
+        updateMenuAccessibility();
+
+        try {
+            const resposta = await fetch("/api/auth/me", { cache: "no-store" });
+            if (!resposta.ok) {
+                window.location.replace("/login");
+                return;
+            }
+
+            const dados = await resposta.json();
+            const usuario = dados.usuario || {};
+            window.CarWear = window.CarWear || { paginas: {} };
+            window.CarWear.usuario = usuario;
+
+            const nome = usuario.nome_usuario || usuario.nomeUsuario || "Usuário";
+            const perfil = usuario.tipo_perfil || usuario.tipoPerfil || "Operador";
+
+            if (userName) userName.textContent = nome;
+            if (userRole) userRole.textContent = perfil;
+
+            aplicarPermissoesMenu(perfil);
+
+            const paginaInicial = perfil === "Administrador" ? "dashboard" : "vendas";
+            await navigateTo(paginaInicial);
+
+            console.log("CarWear - Interface modular carregada.");
+        } catch (erro) {
+            window.location.replace("/login");
+        }
+    }
+
+    iniciarSistema();
 
 });

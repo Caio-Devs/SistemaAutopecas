@@ -8,6 +8,14 @@ window.CarWear.paginas.estoque = {
     iniciar(raiz) {
         const C = window.CarWear;
         const $ = (id) => raiz.querySelector(`#${id}`);
+        const ehAdmin = !C.usuario || (C.usuario.tipo_perfil || C.usuario.tipoPerfil) === "Administrador";
+
+        if (!ehAdmin) {
+            ["motivoEntrada", "motivoSaida"].forEach((id) => {
+                const opcaoAjuste = $(id)?.querySelector('option[value="AJUSTE"]');
+                if (opcaoAjuste) opcaoAjuste.remove();
+            });
+        }
 
         const mensagens = $("mensagensEstoque");
         let produtosMovimentaveis = [];   // produtos físicos e ativos (para os selects)

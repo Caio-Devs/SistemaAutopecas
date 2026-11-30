@@ -16,10 +16,32 @@ const assert = require("node:assert/strict");
 const URL_BASE = process.env.API_URL;
 const pular = !URL_BASE && "defina API_URL para testar a API";
 
+let cookieSessao = "";
+
+async function autenticarAdmin() {
+    if (cookieSessao) return cookieSessao;
+    const resposta = await fetch(URL_BASE + "/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            login_usuario: process.env.TEST_ADMIN_LOGIN || "admin",
+            senha: process.env.TEST_ADMIN_SENHA || "admin123"
+        })
+    });
+    assert.equal(resposta.status, 200, "Falha ao autenticar admin nos testes da API");
+    const setCookie = resposta.headers.get("set-cookie") || "";
+    cookieSessao = setCookie.split(";")[0];
+    return cookieSessao;
+}
+
 async function chamar(metodo, caminho, corpo) {
+    const cookie = await autenticarAdmin();
+    const cabecalhos = { "Content-Type": "application/json" };
+    if (cookie) cabecalhos.Cookie = cookie;
+
     const resposta = await fetch(URL_BASE + caminho, {
         method: metodo,
-        headers: { "Content-Type": "application/json" },
+        headers: cabecalhos,
         body: corpo ? JSON.stringify(corpo) : undefined
     });
     return { status: resposta.status, dados: await resposta.json() };

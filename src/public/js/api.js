@@ -26,8 +26,12 @@ window.CarWear = window.CarWear || { paginas: {} };
         }
 
         const dados = await resposta.json().catch(() => ({}));
+        if (resposta.status === 401) {
+            window.location.href = "/login";
+            throw new Error(dados.erro || dados.mensagem || "Sessão expirada. Faça login novamente.");
+        }
         if (!resposta.ok) {
-            throw new Error(dados.erro || `Erro ${resposta.status} no servidor.`);
+            throw new Error(dados.erro || dados.mensagem || `Erro ${resposta.status} no servidor.`);
         }
         return dados;
     }

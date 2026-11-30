@@ -18,7 +18,7 @@ Estoque: entradas, saídas e histórico de movimentações	Funcionando
 Bloqueio de estoque negativo	Funcionando
 Alerta de estoque mínimo	Funcionando
 Árvore AVL integrada ao banco	Funcionando
-Login com perfis Administrador e Operador	Em desenvolvimento (por enquanto o sistema usa o usuário padrão admin)
+Login com perfis Administrador e Operador	Funcionando (bcrypt, sessão httpOnly, bloqueio de força bruta e permissões por perfil)
 Dashboard, vendas, despesas, clientes, relatórios e demais telas	Layout pronto, ainda com dados de exemplo
 Tecnologias
 Parte	Tecnologia
@@ -65,7 +65,7 @@ DB_NAME	autopecas
 DB_SSL	true
 NODE_ENV	production
 FORNECEDOR_PADRAO_ID	1
-USUARIO_PADRAO_ID	1
+SESSION_SECRET	chave secreta longa para assinar os cookies de sessão
 Abrir https://<seu-servico>.onrender.com/api/estrutura/avl. Se aparecer "carregada": true, o sistema está ligado ao banco.
 
 O arquivo .env tem senhas e não vai para o GitHub (está no .gitignore). No Render, as senhas ficam só na aba Environment.
@@ -84,6 +84,9 @@ API
 Todas as rotas começam com /api e respondem em JSON.
 
 Método	Rota	O que faz
+POST	/auth/login	Autentica usuário e inicia sessão (`carwear.sid`)
+POST	/auth/logout	Encerra a sessão ativa e limpa o cookie
+GET	/auth/me	Retorna os dados e o perfil do usuário autenticado
 GET	/saude	Mostra se o servidor está no ar
 GET	/produtos	Lista produtos (filtros: busca, tipo, categoria, status)
 GET	/produtos/resumo	Totais para os cartões da tela de Produtos

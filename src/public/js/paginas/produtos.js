@@ -8,6 +8,12 @@ window.CarWear.paginas.produtos = {
     iniciar(raiz) {
         const C = window.CarWear;
         const $ = (id) => raiz.querySelector(`#${id}`);
+        const ehAdmin = !C.usuario || (C.usuario.tipo_perfil || C.usuario.tipoPerfil) === "Administrador";
+
+        if (!ehAdmin) {
+            $("btnNovoProduto")?.classList.add("d-none");
+            $("btnNovoServico")?.classList.add("d-none");
+        }
 
         const mensagens = $("mensagensProdutos");
         let produtosDaTela = [];
@@ -102,6 +108,7 @@ window.CarWear.paginas.produtos = {
                                 title="Visualizar" aria-label="Visualizar ${nome}">
                             <i class="bi bi-eye"></i>
                         </button>
+                        ${ehAdmin ? `
                         <button class="btn btn-sm btn-outline-secondary" data-acao="editar" data-id="${p.idProduto}"
                                 title="Editar" aria-label="Editar ${nome}">
                             <i class="bi bi-pencil"></i>
@@ -109,7 +116,7 @@ window.CarWear.paginas.produtos = {
                         <button class="btn btn-sm btn-outline-danger" data-acao="inativar" data-id="${p.idProduto}"
                                 title="Inativar" aria-label="Inativar ${nome}" ${p.ativo ? "" : "disabled"}>
                             <i class="bi bi-slash-circle"></i>
-                        </button>
+                        </button>` : ""}
                     </td>
                 </tr>`;
             }).join("");

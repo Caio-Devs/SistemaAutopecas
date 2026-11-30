@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | CarWear</title>
+  <link rel="stylesheet" href="/public/css/login.css">
+</head>
+
+<body>
+  <main class="split-container">
+
+    <!-- PAINEL ESQUERDO: Identidade visual e mensagem de boas-vindas -->
+    <section class="left-panel">
+      <img src="/public/img/mecanica.jpeg" alt="CarWear - Gestão Inteligente de Autopeças" class="banner-img">
+      <div class="banner-overlay">
+        <h2>Bem-vindo de volta</h2>
+        <p>Gerencie suas operações com segurança, agilidade e controle total.</p>
+      </div>
+    </section>
+
+    <!-- PAINEL DIREITO: Formulário de autenticação -->
+    <section class="right-panel">
+      <div class="form-box">
+        <header class="form-header">
+          <h1>Entrar</h1>
+          <p>Insira suas credenciais para acessar o sistema.</p>
+        </header>
+
+        <form id="loginForm" novalidate>
+
+          <div class="input-group">
+            <label for="email">Usuário</label>
+            <input type="text" id="email" name="login_usuario" autocomplete="username"
+                   placeholder="Digite seu login (ex.: admin)" required>
+          </div>
+
+          <div class="input-group">
+            <label for="senha">Senha</label>
+            <div class="password-wrapper">
+              <input type="password" id="senha" name="senha" autocomplete="current-password"
+                     placeholder="••••••••" required>
+              <button type="button" id="toggleSenha" class="toggle-btn" aria-label="Mostrar senha">
+                Mostrar
+              </button>
+            </div>
+          </div>
+
+          <div class="form-options">
+            <label class="checkbox-label">
+              <input type="checkbox" id="lembrar">
+              <span>Lembrar meu usuário</span>
+            </label>
+          </div>
+
+          <!-- ACEITES OBRIGATÓRIOS: LGPD E POLÍTICAS DE USO ACADÊMICO (RF10 / RN08) -->
+          <div class="terms-box" id="termsBox">
+            <div class="terms-item">
+              <input type="checkbox" id="aceiteLgpd" name="aceite_lgpd" required>
+              <label for="aceiteLgpd">
+                Li e aceito o
+                <button type="button" class="link-btn" data-open-term="lgpd">
+                  Termo de Privacidade e Proteção de Dados (LGPD)
+                </button>.
+              </label>
+            </div>
+
+            <div class="terms-item">
+              <input type="checkbox" id="aceitePoliticas" name="aceite_politicas" required>
+              <label for="aceitePoliticas">
+                Concordo com as
+                <button type="button" class="link-btn" data-open-term="politicas">
+                  Políticas de Uso
+                </button>
+                do sistema.
+              </label>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit" id="btnEntrar">
+            Acessar Sistema
+          </button>
+
+          <p id="feedbackVisual" class="feedback-msg" role="alert" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL DE LEITURA DOS TERMOS (LGPD E POLÍTICAS DE USO ACADÊMICO) -->
+  <div class="terms-modal-backdrop" id="modalTermos" hidden aria-hidden="true">
+    <div class="terms-modal" role="dialog" aria-modal="true" aria-labelledby="modalTermosTitulo">
+      <header class="terms-modal-header">
+        <div>
+          <span class="academic-pill">CarWear · Projeto Acadêmico</span>
+          <h2 id="modalTermosTitulo">Termos de Privacidade e Uso</h2>
+        </div>
+        <button type="button" class="modal-close-btn" id="btnFecharModal" aria-label="Fechar janela">
+          &times;
+        </button>
+      </header>
+
+      <div class="terms-tabs" role="tablist" aria-label="Seções dos termos">
+        <button type="button" class="terms-tab active" role="tab" aria-selected="true" data-tab="lgpd">
+          Termo LGPD
+        </button>
+        <button type="button" class="terms-tab" role="tab" aria-selected="false" data-tab="politicas">
+          Políticas de Uso Acadêmico
+        </button>
+      </div>
+
+      <div class="terms-modal-body">
+        <!-- ABA 1: TERMO LGPD -->
+        <section class="terms-panel active" id="painel-lgpd" role="tabpanel">
+          <h3>Aviso de Privacidade e Tratamento de Dados (Lei nº 13.709/2018 – LGPD)</h3>
+          <p>
+            Este sistema (<strong>CarWear</strong>) foi desenvolvido exclusivamente como trabalho acadêmico no
+            <strong>Projeto Integrador 2026-2</strong> do curso de Bacharelado em Engenharia de Software da
+            <strong>Faculdade SENAI FATESG</strong>, simulando a operação de uma loja de autopeças fictícia.
+          </p>
+
+          <h4>1. Minimização de Dados Coletados (RNF06)</h4>
+          <ul>
+            <li><strong>Usuários do sistema:</strong> nome de exibição, login de acesso, perfil (<em>Administrador</em> ou <em>Operador</em>) e registro de data/hora deste aceite.</li>
+            <li><strong>Clientes e fornecedores simulados:</strong> apenas nome e telefone opcional para vínculo de vendas e entradas de estoque.</li>
+            <li>O sistema <strong>não coleta</strong> CPF, RG, endereço residencial, e-mail de clientes ou dados bancários/cartões.</li>
+          </ul>
+
+          <h4>2. Finalidade e Bases Legais (Art. 7º da LGPD)</h4>
+          <p>
+            Os registros destinam-se unicamente à demonstração acadêmica de controle de acesso, rastreabilidade de
+            movimentações de estoque, vendas e avaliação docente, sem qualquer exploração comercial ou compartilhamento com terceiros.
+          </p>
+
+          <h4>3. Segurança da Informação (Art. 46 da LGPD)</h4>
+          <ul>
+            <li>Senhas armazenadas exclusivamente com <em>hash</em> criptográfico e <em>salt</em> (<code>bcrypt</code>), nunca em texto puro.</li>
+            <li>Sessões autenticadas por cookies protegidos com atributo <code>httpOnly</code> e controle de permissões validado no servidor.</li>
+            <li>Consultas ao banco de dados parametrizadas contra injeção de SQL.</li>
+          </ul>
+
+          <h4>4. Direitos do Titular e Anonimização (Art. 18 da LGPD / RF33)</h4>
+          <p>
+            Em conformidade com os princípios da LGPD, o perfil Administrador dispõe de funcionalidade de correção cadastral
+            e anonimização de dados de clientes, preservando apenas os totalizadores estatísticos das vendas simuladas.
+          </p>
+        </section>
+
+        <!-- ABA 2: POLÍTICAS DE USO ACADÊMICO -->
+        <section class="terms-panel" id="painel-politicas" role="tabpanel" hidden>
+          <h3>Políticas de Uso do Sistema Acadêmico</h3>
+          <p>
+            Ao autenticar-se no <strong>CarWear</strong>, o usuário (estudante, avaliador ou professor) declara ciência
+            das regras operacionais e éticas aplicáveis a este ambiente de estudo:
+          </p>
+
+          <h4>1. Caráter Estritamente Educacional</h4>
+          <ul>
+            <li>O software constitui protótipo funcional acadêmico, não devendo ser utilizado para escrituração fiscal, contábil ou comercial real.</li>
+            <li>Recomenda-se o uso de dados fictícios ou de teste durante simulações de cadastro de clientes, fornecedores e vendas.</li>
+          </ul>
+
+          <h4>2. Credenciais e Segurança de Acesso (RN05 / RNF04)</h4>
+          <ul>
+            <li>Cada conta possui permissões específicas conforme seu perfil: <strong>Administrador</strong> (gestão completa) ou <strong>Operador</strong> (vendas, clientes e movimentações operacionais de estoque).</li>
+            <li>Por segurança contra tentativas de força bruta, <strong>5 tentativas consecutivas de login inválido</strong> bloqueiam temporariamente o acesso por 15 minutos.</li>
+            <li>Ao encerrar as atividades, utilize o botão <strong>"Sair do sistema"</strong> para invalidar sua sessão.</li>
+          </ul>
+
+          <h4>3. Integridade do Histórico Operacional (RN06)</h4>
+          <p>
+            Todas as entradas, saídas e cadastros realizados ficam vinculados ao usuário autenticado na sessão para fins
+            de auditoria demonstrativa, sendo vedada a exclusão física de registros já movimentados (utiliza-se a inativação).
+          </p>
+        </section>
+      </div>
+
+      <footer class="terms-modal-footer">
+        <button type="button" class="btn-secondary-modal" id="btnFecharRodape">
+          Fechar
+        </button>
+        <button type="button" class="btn-accept-modal" id="btnConcordarTudo">
+          Concordar com ambos os termos
+        </button>
+      </footer>
+    </div>
+  </div>
+
+  <script src="/public/js/login.js"></script>
+</body>
+
+</html>

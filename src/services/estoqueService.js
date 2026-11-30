@@ -134,6 +134,10 @@ async function registrarEntrada(dados, usuario) {
     const quantidade = validarQuantidade(dados.quantidade);
     const motivo = dados.motivo || "COMPRA";
     if (!MOTIVOS_ENTRADA.includes(motivo)) throw new ErroNegocio("Motivo de entrada inválido.");
+    const perfil = usuario && (usuario.tipoPerfil || usuario.tipo_perfil);
+    if (motivo === "AJUSTE" && perfil && perfil !== "Administrador") {
+        throw new ErroNegocio("Acesso não permitido para este perfil: apenas o Administrador pode realizar ajustes de estoque.", 403);
+    }
     const dataHora = lerData(dados.data);
 
     let idFornecedor = FORNECEDOR_PADRAO_ID();
@@ -162,6 +166,10 @@ async function registrarSaida(dados, usuario) {
     const quantidade = validarQuantidade(dados.quantidade);
     const motivo = dados.motivo || "PERDA";
     if (!MOTIVOS_SAIDA.includes(motivo)) throw new ErroNegocio("Motivo de saída inválido.");
+    const perfil = usuario && (usuario.tipoPerfil || usuario.tipo_perfil);
+    if (motivo === "AJUSTE" && perfil && perfil !== "Administrador") {
+        throw new ErroNegocio("Acesso não permitido para este perfil: apenas o Administrador pode realizar ajustes de estoque.", 403);
+    }
     const dataHora = lerData(dados.data);
 
     await emTransacao(async (conexao) => {
