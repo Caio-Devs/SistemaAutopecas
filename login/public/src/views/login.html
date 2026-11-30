@@ -1,0 +1,111 @@
+<!-- Declara o documento como HTML5 -->
+<!DOCTYPE html>
+<!-- Define o idioma principal como Português do Brasil (acessibilidade e leitores de tela) -->
+<html lang="pt-BR">
+
+<head>
+  <!-- Garante a codificação correta de acentos e caracteres especiais -->
+  <meta charset="UTF-8">
+  <!-- Ajusta a escala da página para telas de diferentes tamanhos (responsividade) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Título exibido na aba do navegador -->
+  <title>Login | Acesso ao Sistema</title>
+  <!-- Importa a folha de estilos servida estaticamente de public/css/style.css pelo Express -->
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+  <!-- Contêiner principal em layout dividido (tela dividida em duas colunas) -->
+  <main class="split-container">
+
+    <!-- =================================================================== -->
+    <!-- PAINEL ESQUERDO: Identidade visual e mensagem de boas-vindas        -->
+    <!-- =================================================================== -->
+    <section class="left-panel">
+      <!-- Imagem temática de autopeças servida de public/img/mecanica.jpeg -->
+      <img src="/img/mecanica.jpeg" alt="CarWear - Gestão Inteligente de Autopeças" class="banner-img">
+      <!-- Camada de texto sobreposta à imagem -->
+      <div class="banner-overlay">
+        <h2>Bem-vindo de volta</h2>
+        <p>Gerencie suas operações com segurança, agilidade e controle total.</p>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PAINEL DIREITO: Formulário de autenticação                          -->
+    <!-- =================================================================== -->
+    <section class="right-panel">
+      <div class="form-box">
+        <!-- Cabeçalho do formulário -->
+        <header class="form-header">
+          <h1>Entrar</h1>
+          <p>Insira suas credenciais para acessar sua conta.</p>
+        </header>
+
+        <!--
+          id="loginForm": identificador usado pelo login.js para interceptar o envio (submit).
+          novalidate: desativa os alertas nativos do navegador para que o JavaScript exiba
+          mensagens personalizadas e controladas na tela.
+        -->
+        <form id="loginForm" novalidate>
+
+          <!-- Grupo de entrada do identificador do usuário -->
+          <div class="input-group">
+            <!-- for="email" vincula o rótulo ao campo abaixo ao clicar no texto -->
+            <label for="email">E-mail</label>
+            <!--
+              id="email": lido pelo login.js e enviado como 'login_usuario' para a API.
+              Dica: como o banco usa logins sem '@' ('admin' e 'operador'), pode ser
+              trocado para type="text" para refletir o formato real do login.
+            -->
+            <input type="email" id="email" name="email" placeholder="seuemail@exemplo.com" required>
+          </div>
+
+          <!-- Grupo de entrada da senha com botão de visualização -->
+          <div class="input-group">
+            <label for="senha">Senha</label>
+            <div class="password-wrapper">
+              <!-- type="password" oculta os caracteres digitados -->
+              <input type="password" id="senha" name="senha" placeholder="••••••••" required>
+              <!--
+                type="button": impede que este botão envie o formulário ao ser clicado;
+                o login.js usa id="toggleSenha" para alternar entre 'password' e 'text'.
+              -->
+              <button type="button" id="toggleSenha" class="toggle-btn" aria-label="Mostrar senha">
+                Mostrar
+              </button>
+            </div>
+          </div>
+
+          <!-- Opções auxiliares do formulário -->
+          <div class="form-options">
+            <label class="checkbox-label">
+              <input type="checkbox" id="lembrar">
+              <span>Lembrar de mim</span>
+            </label>
+            <a href="#" class="forgot-link">Esqueceu a senha?</a>
+          </div>
+
+          <!-- Botão principal que dispara o evento 'submit' capturado pelo login.js -->
+          <button type="submit" class="btn-submit" id="btnEntrar">
+            Acessar Sistema
+          </button>
+
+          <!--
+            Área dinâmica de retorno ao usuário (RNF12): recebe mensagens de erro (401, 429)
+            ou de sucesso (200) injetadas pelo JavaScript sem recarregar a página.
+          -->
+          <p id="feedbackVisual" class="feedback-msg"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!--
+    Carregado ao final do <body> para garantir que todos os elementos HTML (#loginForm,
+    #email, #senha, #toggleSenha, #feedbackVisual) já existam na árvore DOM antes da execução.
+  -->
+  <script src="/js/login.js"></script>
+</body>
+
+</html>

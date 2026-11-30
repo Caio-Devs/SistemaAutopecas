@@ -1,0 +1,17 @@
+# Dependências do Node.js
+node_modules/
+
+# Variáveis de ambiente e senhas locais
+.env
+.env.*
+!.env.example
+
+# Logs e arquivos temporários de teste
+*.log
+npm-debug.log*
+testar-auth.js
+
+# Arquivos de sistema operacional e editor
+.DS_Store
+Thumbs.db
+.vscode/
