@@ -1,18 +1,4 @@
-// =====================================================================
-// Árvore AVL de produtos (Estrutura de Dados II)
-//
-// Árvore binária de busca que se mantém balanceada sozinha: em cada nó,
-// a altura da subárvore da esquerda e a da direita diferem em no máximo 1
-// (fator de balanceamento -1, 0 ou +1). Quando uma inserção ou remoção
-// quebra essa regra, a árvore faz rotações.
-//
-// Chave: id_produto. Os produtos vêm do banco ordenados pelo id; numa
-// árvore binária comum isso viraria uma lista, mas na AVL a altura fica
-// próxima de log2(n).
-//
-// Custos: buscar, inserir, remover e atualizar = O(log n);
-//         percursos (listar, buscar por descrição, alertas) = O(n).
-// =====================================================================
+
 
 const NoAVL = require("./NoAVL");
 
@@ -23,9 +9,7 @@ class ArvoreAVL {
         this.ultimasComparacoes = 0;   // comparações feitas na última busca
     }
 
-    // -----------------------------------------------------------------
-    // Funções auxiliares
-    // -----------------------------------------------------------------
+ 
 
     /** Altura de um nó (nó vazio tem altura 0). */
     alturaDe(no) {
@@ -46,18 +30,6 @@ class ArvoreAVL {
         return this.alturaDe(this.raiz);
     }
 
-    // -----------------------------------------------------------------
-    // Rotações
-    // -----------------------------------------------------------------
-
-    /**
-     * Rotação simples à direita (nó pesado à esquerda).
-     *
-     *         y                x
-     *        / \              / \
-     *       x   C    ==>     A   y
-     *      / \                  / \
-     *     A   B                B   C
      */
     rotacaoDireita(y) {
         const x = y.esquerda;
@@ -68,15 +40,7 @@ class ArvoreAVL {
         return x; // x é a nova raiz deste trecho
     }
 
-    /**
-     * Rotação simples à esquerda (nó pesado à direita).
-     *
-     *       x                    y
-     *      / \                  / \
-     *     A   y      ==>       x   C
-     *        / \              / \
-     *       B   C            A   B
-     */
+
     rotacaoEsquerda(x) {
         const y = x.direita;
         x.direita = y.esquerda;
@@ -86,10 +50,7 @@ class ArvoreAVL {
         return y;
     }
 
-    /**
-     * Confere o fator de balanceamento e aplica a rotação certa.
-     * Usada depois de inserir e de remover.
-     */
+
     balancear(no) {
         const fb = this.fator(no);
 
@@ -110,14 +71,6 @@ class ArvoreAVL {
         return no;                                  // já está balanceado
     }
 
-    // -----------------------------------------------------------------
-    // Inserção - O(log n)
-    // -----------------------------------------------------------------
-
-    /**
-     * Insere um produto. Código repetido é recusado (lança erro).
-     * @param {object} produto precisa ter idProduto
-     */
     inserir(produto) {
         if (produto == null || !Number.isInteger(produto.idProduto)) {
             throw new Error("Produto inválido: idProduto precisa ser um número inteiro.");
@@ -168,15 +121,6 @@ class ArvoreAVL {
         return null;
     }
 
-    // -----------------------------------------------------------------
-    // Atualização dos dados de um nó - O(log n)
-    // -----------------------------------------------------------------
-
-    /**
-     * Troca os dados do produto no nó (descrição, preço, estoque...).
-     * O id não muda, então a posição do nó na árvore continua a mesma.
-     * Devolve true se encontrou o produto.
-     */
     atualizar(produto) {
         let no = this.raiz;
         while (no !== null) {
@@ -197,11 +141,6 @@ class ArvoreAVL {
         return true;
     }
 
-    // -----------------------------------------------------------------
-    // Remoção - O(log n)
-    // -----------------------------------------------------------------
-
-    /** Remove o produto da árvore. Devolve true se ele existia. */
     remover(idProduto) {
         const antes = this.tamanho;
         this.raiz = this._remover(this.raiz, idProduto);
@@ -236,15 +175,6 @@ class ArvoreAVL {
         this.atualizarAltura(no);
         return this.balancear(no);
     }
-
-    // -----------------------------------------------------------------
-    // Percursos em ordem - O(n)
-    // -----------------------------------------------------------------
-
-    /**
-     * Visita os nós em ordem crescente de código (esquerda, nó, direita).
-     * Feito com pilha para não estourar a pilha de chamadas em árvores grandes.
-     */
     percorrerEmOrdem(visitar) {
         const pilha = [];
         let no = this.raiz;
@@ -285,10 +215,6 @@ class ArvoreAVL {
     gerarAlertas() {
         return this.filtrar(precisaRepor);
     }
-
-    // -----------------------------------------------------------------
-    // Outras operações
-    // -----------------------------------------------------------------
 
     /** Esvazia a árvore (usado antes de reconstruir a partir do banco). */
     limpar() {
