@@ -1,8 +1,4 @@
-// =====================================================================
-// Nó da Árvore AVL
-// Cada nó representa um produto do estoque.
-// A chave do nó é o id_produto (código do produto).
-// =====================================================================
+
 
 class NoAVL {
     /**
