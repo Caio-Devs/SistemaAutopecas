@@ -38,6 +38,7 @@ CREATE TABLE IF NOT EXISTS `autopecas`.`usuarios` (
   `senha_hash` VARCHAR(255) NOT NULL,
   `id_perfil` INT NOT NULL,
   `ativo` TINYINT NOT NULL DEFAULT 1,
+  `data_cadastro` DATETIME NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id_usuario`),
   INDEX `fk_users_profiles_idx` (`id_perfil` ASC) VISIBLE,
   UNIQUE INDEX `user_login_UNIQUE` (`login_usuario` ASC) VISIBLE,
@@ -89,6 +90,7 @@ ENGINE = InnoDB;
 CREATE TABLE IF NOT EXISTS `autopecas`.`categorias_despesa` (
   `id_categoria_despesa` INT NOT NULL AUTO_INCREMENT,
   `nome` VARCHAR(80) NOT NULL,
+  `ativo` TINYINT NOT NULL DEFAULT 1,
   PRIMARY KEY (`id_categoria_despesa`),
   UNIQUE INDEX `nome_UNIQUE` (`nome` ASC) VISIBLE)
 ENGINE = InnoDB;
