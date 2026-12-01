@@ -6,9 +6,11 @@
 document.addEventListener("DOMContentLoaded", async () => {
     let usuario;
     try { usuario=await window.CarWear.api.get("/api/auth/me"); } catch(e) { location.replace("/login.html"); return; }
+    if(usuario.temporaria){location.replace("/trocar-senha.html");return;}
     window.CarWear.usuario=usuario;
     const admin=usuario.perfil==="administrador";
-    const permitidas=new Set(["produtos","estoque","vendas","clientes","fornecedores","categorias","relatorios","alertas"]);
+    const mapa={produtos:"consultar_produtos",estoque:"consultar_estoque",vendas:"registrar_venda",clientes:"consultar_clientes",fornecedores:"consultar_fornecedores",categorias:"consultar_categorias",relatorios:"consultar_vendas_proprias",alertas:"consultar_alertas"};
+    const permitidas=new Set(Object.keys(mapa).filter(p=>!Array.isArray(usuario.permissoes)||usuario.permissoes.includes(mapa[p])));
     document.querySelector(".user-info strong").textContent=usuario.nome;
     document.querySelector(".user-info span").textContent=admin?"Administrador":"Operador";
     const sair=document.querySelector(".logout"); sair.disabled=false; sair.onclick=async()=>{try{await window.CarWear.api.post("/api/auth/logout",{});location.replace("/login.html");}catch(e){alert(e.message);}};
@@ -561,7 +563,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     updateMenuAccessibility();
 
-    navigateTo(admin?"dashboard":"produtos");
+    if(admin)navigateTo("dashboard");else if(permitidas.size)navigateTo([...permitidas][0]);else pageContent.textContent="Nenhum módulo autorizado. Procure o administrador.";
 
     console.log("CarWear - Interface modular carregada.");
 
