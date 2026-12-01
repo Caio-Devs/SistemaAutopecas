@@ -16,6 +16,7 @@ const pool = mysql.createPool({
     charset: "utf8mb4",
     waitForConnections: true,
     enableKeepAlive: true,     // evita quedas de conexão em bancos na nuvem (TiDB Cloud)
+    connectTimeout: 30000,     // o TiDB pode demorar a responder quando o servidor acaba de acordar (padrão: 10 s)
     connectionLimit: 10,
     decimalNumbers: true,      // DECIMAL volta como número, e não como texto
     dateStrings: false
