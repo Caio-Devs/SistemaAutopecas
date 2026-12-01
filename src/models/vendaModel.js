@@ -1,0 +1,105 @@
+// =====================================================================
+// Model de vendas (tabelas vendas e item_venda).
+// =====================================================================
+
+const { pool } = require("../config/database");
+
+async function inserir(conexao, venda) {
+    const [resultado] = await conexao.query(
+        `INSERT INTO vendas (data_venda, valor_total, id_cliente, id_usuario)
+         VALUES (?, ?, ?, ?)`,
+        [venda.dataVenda, venda.valorTotal, venda.idCliente, venda.idUsuario]
+    );
+    return resultado.insertId;
+}
+
+async function inserirItem(conexao, item) {
+    await conexao.query(
+        `INSERT INTO item_venda (quantidade, preco_unitario, id_venda, id_produto)
+         VALUES (?, ?, ?, ?)`,
+        [item.quantidade, item.precoUnitario, item.idVenda, item.idProduto]
+    );
+}
+
+/** Histórico de vendas com filtros opcionais (período, cliente, operador). */
+// shortcut: no máximo 2000 vendas por consulta (relatórios somam a lista); acima disso, somar no SQL.
+async function listar({ inicio, fim, idCliente, idUsuario, limite = 2000 }) {
+    const condicoes = [];
+    const valores = [];
+    if (inicio) { condicoes.push("v.data_venda >= ?"); valores.push(`${inicio} 00:00:00`); }
+    if (fim) { condicoes.push("v.data_venda <= ?"); valores.push(`${fim} 23:59:59`); }
+    if (idCliente) { condicoes.push("v.id_cliente = ?"); valores.push(idCliente); }
+    if (idUsuario) { condicoes.push("v.id_usuario = ?"); valores.push(idUsuario); }
+    const onde = condicoes.length ? `WHERE ${condicoes.join(" AND ")}` : "";
+
+    const [linhas] = await pool.query(
+        `SELECT v.id_venda AS idVenda, v.data_venda AS dataVenda, v.valor_total AS valorTotal,
+                v.id_cliente AS idCliente, c.nome AS cliente, u.nome_usuario AS operador,
+                (SELECT COALESCE(SUM(i.quantidade), 0) FROM item_venda i WHERE i.id_venda = v.id_venda) AS itens
+           FROM vendas v
+           JOIN usuarios u ON u.id_usuario = v.id_usuario
+           LEFT JOIN clientes c ON c.id_cliente = v.id_cliente
+           ${onde}
+          ORDER BY v.data_venda DESC, v.id_venda DESC
+          LIMIT ?`,
+        [...valores, limite]
+    );
+    return linhas;
+}
+
+async function buscarPorId(idVenda) {
+    const [linhas] = await pool.query(
+        `SELECT v.id_venda AS idVenda, v.data_venda AS dataVenda, v.valor_total AS valorTotal,
+                v.id_cliente AS idCliente, v.id_usuario AS idUsuario,
+                c.nome AS cliente, u.nome_usuario AS operador
+           FROM vendas v
+           JOIN usuarios u ON u.id_usuario = v.id_usuario
+           LEFT JOIN clientes c ON c.id_cliente = v.id_cliente
+          WHERE v.id_venda = ?`,
+        [idVenda]
+    );
+    return linhas[0] || null;
+}
+
+/** Itens com o preço da época da venda (RN06). O nome do produto vem da árvore. */
+async function itens(idVenda) {
+    const [linhas] = await pool.query(
+        `SELECT id_produto AS idProduto, quantidade, preco_unitario AS precoUnitario
+           FROM item_venda WHERE id_venda = ? ORDER BY id_itemvenda`,
+        [idVenda]
+    );
+    return linhas;
+}
+
+/** Quantidade e valor de vendas a partir de uma data (para os cartões). */
+async function totaisDesde(dataHora, idUsuario) {
+    const [linhas] = await pool.query(
+        `SELECT COUNT(*) AS vendas, COALESCE(SUM(valor_total), 0) AS faturamento
+           FROM vendas WHERE data_venda >= ?${idUsuario ? " AND id_usuario = ?" : ""}`,
+        idUsuario ? [dataHora, idUsuario] : [dataHora]
+    );
+    return linhas[0];
+}
+
+/** Faturamento e quantidade vendida por produto no período (base da curva ABC). */
+async function totaisPorProduto({ inicio, fim }) {
+    const condicoes = [];
+    const valores = [];
+    if (inicio) { condicoes.push("v.data_venda >= ?"); valores.push(`${inicio} 00:00:00`); }
+    if (fim) { condicoes.push("v.data_venda <= ?"); valores.push(`${fim} 23:59:59`); }
+    const onde = condicoes.length ? `WHERE ${condicoes.join(" AND ")}` : "";
+
+    const [linhas] = await pool.query(
+        `SELECT i.id_produto AS idProduto,
+                SUM(i.quantidade) AS quantidade,
+                SUM(i.quantidade * i.preco_unitario) AS faturamento
+           FROM item_venda i
+           JOIN vendas v ON v.id_venda = i.id_venda
+           ${onde}
+          GROUP BY i.id_produto`,
+        valores
+    );
+    return linhas;
+}
+
+module.exports = { inserir, inserirItem, listar, buscarPorId, itens, totaisDesde, totaisPorProduto };

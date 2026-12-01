@@ -226,5 +226,6 @@ async function verificarEstoqueMinimo(produto) {
 
 module.exports = {
     situacaoDoEstoque, listarPosicao, resumo, historico,
-    registrarEntrada, registrarSaida, verificarEstoqueMinimo
+    registrarEntrada, registrarSaida, verificarEstoqueMinimo,
+    lerData, paraTela, depoisDaMovimentacao, FORNECEDOR_PADRAO_ID
 };

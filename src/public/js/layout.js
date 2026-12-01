@@ -210,7 +210,6 @@ document.addEventListener("DOMContentLoaded", async () => {
                 if(request.signal.aborted)return;
                 pageContent.innerHTML='<div class="content-card"><h2>'+C.esc(pageName)+'</h2><p>Consulta somente leitura</p><table class="table"><thead><tr><th>Nome</th></tr></thead><tbody>'+dados.map(d=>'<tr><td>'+C.esc(d.nome)+'</td></tr>').join("")+'</tbody></table></div>';return;
             }
-            if(!admin && ["vendas","clientes"].includes(pageId)){pageContent.innerHTML="<div class=\"content-card\"><h2>Módulo em desenvolvimento</h2><p>Disponível após integração das funcionalidades.</p></div>";return;}
             const response = await fetch(
                 `pages/${pageId}.html`,
                 {
@@ -365,20 +364,13 @@ document.addEventListener("DOMContentLoaded", async () => {
 
                 data: {
 
-                    labels: [
-                        "Seg", "Ter", "Qua", "Qui",
-                        "Sex", "Sáb", "Dom"
-                    ],
+                    labels: [],   // preenchido por paginas/dashboard.js com dados do banco
 
                     datasets: [{
 
                         label: "Faturamento",
 
-                        // Dados demonstrativos
-                        data: [
-                            1100, 1650, 1300, 2100,
-                            1800, 2800, 1700
-                        ],
+                        data: [],
 
                         borderColor: "#2563eb",
                         backgroundColor: "rgba(37, 99, 235, 0.10)",
@@ -492,18 +484,11 @@ document.addEventListener("DOMContentLoaded", async () => {
 
                 data: {
 
-                    labels: [
-                        "Filtro de óleo",
-                        "Pastilha de freio",
-                        "Vela de ignição",
-                        "Correia dentada",
-                        "Outros"
-                    ],
+                    labels: [],   // preenchido por paginas/dashboard.js com dados do banco
 
                     datasets: [{
 
-                        // Dados demonstrativos
-                        data: [35, 25, 18, 12, 10],
+                        data: [],
 
                         backgroundColor: [
                             "#2563eb",

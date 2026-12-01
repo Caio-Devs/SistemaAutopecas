@@ -10,9 +10,10 @@ router.post("/login",tratar(async(req,res)=>{
  const agora=Date.now(); for(const [k,v] of tentativas) if(v.fim<=agora) tentativas.delete(k);
  const ip=req.ip; const t=tentativas.get(ip)||{n:0,fim:agora+janela};
  if(t.n>=10) return res.status(429).json({erro:"Muitas tentativas. Aguarde 15 minutos."});
- t.n++; tentativas.set(ip,t);
  const r=await auth.entrar(req.body?.login,req.body?.senha);
- if(!r) return res.status(401).json({erro:"Login ou senha inválidos."});
+ // Conta só as falhas; login certo zera o contador daquele IP.
+ if(!r){ t.n++; tentativas.set(ip,t); return res.status(401).json({erro:"Login ou senha inválidos."}); }
+ tentativas.delete(ip);
  auth.sair(req); res.cookie("carwear_session",r.token,{...auth.cookie,maxAge:auth.duracao}); res.json(r.usuario);
 }));
 router.get("/me",tratar(async(req,res)=>{const u=await auth.usuario(req); if(!u) return res.status(401).json({erro:"Faça login."}); res.json(u);}));

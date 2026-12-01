@@ -1,6 +1,9 @@
 const { pool } = require("../config/database");
+const { preparar } = require("./categoriaModel");
+// Só as categorias ativas aparecem e podem ser usadas em despesas novas.
 async function categorias() {
- const [rows] = await pool.execute("SELECT id_categoria_despesa AS id, nome FROM categorias_despesa ORDER BY nome");
+ await preparar();
+ const [rows] = await pool.execute("SELECT id_categoria_despesa AS id, nome FROM categorias_despesa WHERE ativo = 1 ORDER BY nome");
  return rows;
 }
 async function listar(f) {
@@ -9,11 +12,22 @@ async function listar(f) {
  if(f.fim){where.push("d.data_despesa <= ?");args.push(f.fim);}
  if(f.categoria){where.push("d.id_categoria_despesa = ?");args.push(f.categoria);}
  if(f.busca){where.push("(LOCATE(?, d.descricao)>0 OR CAST(d.id_despesa AS CHAR)=?)");args.push(f.busca,f.busca.replace(/^D0*/i,""));}
- const [rows]=await pool.execute("SELECT d.id_despesa AS id, d.descricao, d.valor, DATE_FORMAT(d.data_despesa,'%Y-%m-%d') AS data, c.nome AS categoria, u.nome_usuario AS responsavel FROM despesas d JOIN categorias_despesa c ON c.id_categoria_despesa=d.id_categoria_despesa JOIN usuarios u ON u.id_usuario=d.id_usuario "+(where.length?"WHERE "+where.join(" AND "):"")+" ORDER BY d.data_despesa DESC,d.id_despesa DESC",args);
+ const [rows]=await pool.execute("SELECT d.id_despesa AS id, d.id_categoria_despesa AS idCategoria, d.descricao, d.valor, DATE_FORMAT(d.data_despesa,'%Y-%m-%d') AS data, c.nome AS categoria, u.nome_usuario AS responsavel FROM despesas d JOIN categorias_despesa c ON c.id_categoria_despesa=d.id_categoria_despesa JOIN usuarios u ON u.id_usuario=d.id_usuario "+(where.length?"WHERE "+where.join(" AND "):"")+" ORDER BY d.data_despesa DESC,d.id_despesa DESC",args);
  return rows;
 }
 async function inserir(d,usuario){
- const [r]=await pool.execute("INSERT INTO despesas (id_categoria_despesa,valor,data_despesa,descricao,id_usuario) SELECT id_categoria_despesa,?,?,?,? FROM categorias_despesa WHERE id_categoria_despesa=?",[d.valor,d.data,d.descricao,usuario,d.categoria]);
+ await preparar();
+ const [r]=await pool.execute("INSERT INTO despesas (id_categoria_despesa,valor,data_despesa,descricao,id_usuario) SELECT id_categoria_despesa,?,?,?,? FROM categorias_despesa WHERE id_categoria_despesa=? AND ativo=1",[d.valor,d.data,d.descricao,usuario,d.categoria]);
  return r.affectedRows===1?r.insertId:null;
 }
-module.exports={categorias,listar,inserir};
+// Edição (RF23): devolve "ok", ou o que não foi encontrado ("despesa" ou "categoria").
+async function atualizar(id,d){
+ await preparar();
+ const [despesa]=await pool.execute("SELECT id_despesa FROM despesas WHERE id_despesa=?",[id]);
+ if(!despesa.length) return "despesa";
+ const [categoria]=await pool.execute("SELECT id_categoria_despesa FROM categorias_despesa WHERE id_categoria_despesa=? AND ativo=1",[d.categoria]);
+ if(!categoria.length) return "categoria";
+ await pool.execute("UPDATE despesas SET id_categoria_despesa=?, valor=?, data_despesa=?, descricao=? WHERE id_despesa=?",[d.categoria,d.valor,d.data,d.descricao,id]);
+ return "ok";
+}
+module.exports={categorias,listar,inserir,atualizar};

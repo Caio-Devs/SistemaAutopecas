@@ -26,4 +26,12 @@ function filtros(q={}){
 }
 async function listar(q){return require("../models/despesaModel").listar(filtros(q));}
 async function cadastrar(d,u){const id=await require("../models/despesaModel").inserir(validar(d),u);if(id===null)throw new ErroNegocio("Categoria não encontrada.");return {id};}
-module.exports={validar,filtros,dataValida,listar,cadastrar};
+async function editar(id,d){
+ const n=Number(id);
+ if(!Number.isInteger(n)||n<=0) throw new ErroNegocio("Despesa inválida.");
+ const r=await require("../models/despesaModel").atualizar(n,validar(d));
+ if(r==="despesa") throw new ErroNegocio("Despesa não encontrada.",404);
+ if(r==="categoria") throw new ErroNegocio("Categoria não encontrada ou inativa.");
+ return {id:n};
+}
+module.exports={validar,filtros,dataValida,listar,cadastrar,editar};
