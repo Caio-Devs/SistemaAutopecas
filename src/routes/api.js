@@ -19,12 +19,17 @@ const tratar = (funcao) => (req, res, next) => Promise.resolve(funcao(req, res, 
 router.get("/saude", (req, res) => res.json({ ok: true }));
 
 router.use(usuarioAtual);
+const controles=require("../services/controleService");
+router.get("/controles",exigir("gerenciar_funcionarios"),tratar(async(req,res)=>res.json({usuarios:await controles.listar(),acoes:require("../middlewares/permissoes").acoesOperador})));
+router.post("/controles",exigir("gerenciar_funcionarios"),tratar(async(req,res)=>res.status(201).json(await controles.criar(req.body))));
+router.put("/controles/:id",exigir("gerenciar_funcionarios"),tratar(async(req,res)=>res.json(await controles.alterar(req.params.id,req.body))));
+router.post("/controles/:id/senha",exigir("gerenciar_funcionarios"),tratar(async(req,res)=>res.json(await controles.redefinir(req.params.id))));
 router.get("/alertas", exigir("consultar_alertas"), tratar(require("../controllers/alertaController").listar));
 const despesaController = require("../controllers/despesaController");
 router.get("/despesas/categorias", exigir("gerenciar_despesas"), tratar(despesaController.categorias));
 router.get("/despesas", exigir("gerenciar_despesas"), tratar(despesaController.listar));
 router.post("/despesas", exigir("gerenciar_despesas"), tratar(despesaController.cadastrar));
-router.get("/vendas/minhas", tratar(async(req,res)=>{
+router.get("/vendas/minhas", exigir("consultar_vendas_proprias"), tratar(async(req,res)=>{
  const {pool}=require("../config/database");
  const [vendas]=await pool.execute("SELECT id_venda,data_venda,valor_total FROM vendas WHERE id_usuario=? ORDER BY data_venda DESC LIMIT 500",[req.usuario.idUsuario]);
  res.json(vendas);
