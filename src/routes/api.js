@@ -19,6 +19,7 @@ const tratar = (funcao) => (req, res, next) => Promise.resolve(funcao(req, res, 
 router.get("/saude", (req, res) => res.json({ ok: true }));
 
 router.use(usuarioAtual);
+router.get("/alertas", exigir("consultar_alertas"), tratar(require("../controllers/alertaController").listar));
 const despesaController = require("../controllers/despesaController");
 router.get("/despesas/categorias", exigir("gerenciar_despesas"), tratar(despesaController.categorias));
 router.get("/despesas", exigir("gerenciar_despesas"), tratar(despesaController.listar));
