@@ -19,6 +19,10 @@ const tratar = (funcao) => (req, res, next) => Promise.resolve(funcao(req, res, 
 router.get("/saude", (req, res) => res.json({ ok: true }));
 
 router.use(usuarioAtual);
+const despesaController = require("../controllers/despesaController");
+router.get("/despesas/categorias", exigir("gerenciar_despesas"), tratar(despesaController.categorias));
+router.get("/despesas", exigir("gerenciar_despesas"), tratar(despesaController.listar));
+router.post("/despesas", exigir("gerenciar_despesas"), tratar(despesaController.cadastrar));
 router.get("/vendas/minhas", tratar(async(req,res)=>{
  const {pool}=require("../config/database");
  const [vendas]=await pool.execute("SELECT id_venda,data_venda,valor_total FROM vendas WHERE id_usuario=? ORDER BY data_venda DESC LIMIT 500",[req.usuario.idUsuario]);
