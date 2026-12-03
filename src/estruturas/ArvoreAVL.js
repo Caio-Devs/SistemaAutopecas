@@ -30,7 +30,6 @@ class ArvoreAVL {
         return this.alturaDe(this.raiz);
     }
 
-     */
     rotacaoDireita(y) {
         const x = y.esquerda;
         y.esquerda = x.direita;
