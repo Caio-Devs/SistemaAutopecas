@@ -380,74 +380,23 @@ function processarVendaAtomica(
 // RN05 - Autenticação e autorização
 // ======================================================
 
-const permissoes = {
-
-    administrador: [
-        "consultar_produtos",
-        "consultar_estoque",
-        "registrar_venda",
-        "consultar_clientes",
-        "cadastrar_produto",
-        "alterar_preco",
-        "movimentar_estoque",
-        "gerenciar_funcionarios",
-        "gerenciar_despesas",
-        "consultar_relatorios",
-        "alterar_configuracoes"
-    ],
-
-    operador: [
-        "consultar_produtos",
-        "consultar_estoque",
-        "registrar_venda",
-        "consultar_clientes"
-    ]
-};
+const { permitido } = require("../middlewares/permissoes");
 
 function validarAcesso(usuario, acao) {
+    const A = usuario?.autenticado === true && usuario?.ativo === true;
+    const P = permitido({ ...usuario, autenticado: true, ativo: true, temporaria: false }, acao);
+    const T = !usuario?.temporaria;
+    const L = A && P && T;
+    return { regra: "RN05", valido: L, acessoPermitido: L,
+        condicoes: { A, P, T, L }, perfil: usuario?.perfil, acao,
+        erros: L ? [] : ["Acesso negado: confira autenticação, permissões e senha temporária."] };
+}
 
-    // A: Usuário autenticado e ativo
-    const A =
-        usuario?.autenticado === true &&
-        usuario?.ativo === true;
-
-    // Identificar as permissões do perfil
-    const perfil = usuario?.perfil;
-
-    const acoesPermitidas =
-        Object.hasOwn(permissoes, perfil)
-            ? permissoes[perfil]
-            : [];
-
-    // P: Usuário autorizado para a ação
-    const P = acoesPermitidas.includes(acao);
-
-    // Conjunção lógica: A ∧ P
-    const L = A && P;
-
-    const erros = [];
-
-    if (!A) {
-        erros.push(
-            "Usuário não autenticado ou inativo."
-        );
-    }
-
-    if (!P) {
-        erros.push(
-            "Usuário sem permissão para esta operação."
-        );
-    }
-
-    return {
-        regra: "RN05",
-        valido: L,
-        acessoPermitido: L,
-        condicoes: { A, P, L },
-        perfil,
-        acao,
-        erros
-    };
+// Demonstração acadêmica da regra de reposição, usando a lógica real.
+function validarAlertaReposicao(produto) {
+    const { recomendar } = require("../services/alertaService");
+    const alerta = recomendar(produto);
+    return { regra: "RN09", gerarAlerta: alerta !== null, alerta };
 }
 
 // ======================================================
@@ -496,6 +445,7 @@ function registrarVenda(
 // ======================================================
 
 module.exports = {
+    validarAlertaReposicao,
     validarCadastroProduto,
     validarVenda,
     validarEstoque,
