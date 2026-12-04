@@ -67,6 +67,11 @@ function exibirRegrasNegocio() {
             Funcao: "validarAcesso"
         },
         {
+            Regra: "RN09",
+            Descricao: "Recomendacao de reposicao",
+            Funcao: "validarAlertaReposicao"
+        },
+        {
             Regra: "RN12",
             Descricao: "Servicos sem baixa de estoque",
             Funcao: "validarEstoque"
