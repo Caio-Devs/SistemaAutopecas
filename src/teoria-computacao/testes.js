@@ -102,7 +102,7 @@ function testarLogica() {
         assert.equal(tabela.length, 4);
 
         assert.deepEqual(
-            tabela.map(linha => linha["A âˆ§ P"]),
+            tabela.map(linha => linha["A ∧ P"]),
             ["V", "F", "F", "F"]
         );
     });
@@ -115,7 +115,7 @@ function testarLogica() {
         assert.equal(tabela.length, 8);
 
         assert.deepEqual(
-            tabela.map(linha => linha["I âˆ§ Q âˆ§ E"]),
+            tabela.map(linha => linha["I ∧ Q ∧ E"]),
             ["V", "F", "F", "F", "F", "F", "F", "F"]
         );
     });
@@ -902,6 +902,25 @@ function executarTestes() {
     console.log("====================================");
 
   testarRegrasNegocio();
+    for (const [nome, extra, acao, esperado] of [
+        ["restricao individual", {permissoes:[]}, "registrar_venda", false],
+        ["senha temporaria", {temporaria:true}, "registrar_venda", false],
+        ["sem elevacao", {permissoes:["alterar_preco"]}, "alterar_preco", false],
+        ["permissao valida", {permissoes:["registrar_venda"]}, "registrar_venda", true]
+    ]) testar("RN05 - " + nome, () => {
+        assert.equal(regras.validarAcesso({autenticado:true, ativo:true, perfil:"operador", ...extra}, acao).valido, esperado);
+    });
+    for (const [nome, tipo, ativo, estoqueAtual, esperado] of [
+        ["abaixo", "FISICO", true, 2, true],
+        ["igual", "FISICO", true, 5, true],
+        ["acima", "FISICO", true, 6, false],
+        ["servico", "SERVICO", true, 0, false],
+        ["inativo", "FISICO", false, 0, false]
+    ]) testar("RN09 - " + nome, () => {
+        const resultado = regras.validarAlertaReposicao({idProduto:1, tipo, ativo, estoqueAtual, estoqueMinimo:5});
+        assert.equal(resultado.gerarAlerta, esperado);
+        if (esperado) assert.equal(resultado.alerta.quantidade, 6-estoqueAtual);
+    });
 testarLogica();
 testarTeoriaNumeros();
 testarRSA();
