@@ -21,7 +21,8 @@ Aplicar os conceitos de Teoria da Computação ao sistema de gestão de autopeç
 - RN02 — Validação de vendas.
 - RN03 — Controle de estoque não negativo.
 - RN04 — Simulação de atomicidade das vendas.
-- RN05 — Autenticação e autorização simuladas.
+- RN05 — Autenticação e autorização conforme middleware real, incluindo senha temporária e permissões individuais.
+- RN09 — Recomendação de reposição conforme serviço real.
 - RN12 — Serviços sem movimentação de estoque.
 
 ## Tecnologias utilizadas
@@ -44,22 +45,14 @@ Na pasta raiz do projeto, execute:
 
 ## Resultados dos testes
 
-| Categoria | Aprovados | Reprovados |
-|---|---:|---:|
-| Regras de negócio | 33 | 0 |
-| Lógica matemática | 9 | 0 |
-| Teoria dos números | 14 | 0 |
-| Criptografia RSA | 12 | 0 |
-| Total | 68 | 0 |
-
-Aproveitamento: 100%.
+Execute `node src/teoria-computacao/testes.js` para obter o resultado atualizado. Os 68 testes históricos não incluem os nove novos cenários de RN05 e RN09. A nova execução deve confirmar o resultado.
 
 ## Demonstração RSA
 
 - p = 5
 - q = 11
 - n = 55
-- Ï†(n) = 40
+- φ(n) = 40
 - Chave pública: (55, 3)
 - Chave privada: (55, 27)
 - Mensagem original: 7
@@ -68,10 +61,4 @@ Aproveitamento: 100%.
 
 ## Considerações sobre a integração
 
-O módulo funciona independentemente do banco de dados, utilizando dados simulados.
-
-As transações reais, a persistência dos dados e a autenticação deverão ser integradas posteriormente ao backend e ao banco de dados.
-
-O RSA possui finalidade exclusivamente acadêmica, não sendo adequado para segurança em produção.
-
-A integração demonstrativa com o front-end encontra-se em uma branch separada e ainda não foi integralmente validada pelo navegador.
+O módulo acadêmico usa dados simulados e não grava no banco. RN05 reutiliza `src/middlewares/permissoes.js`; RN09 reutiliza `src/services/alertaService.js`. RN02, RN03 e RN04 são demonstradas academicamente e aplicadas no backend em `src/services/vendaService.js`, com transações em `src/config/database.js`. A autenticação real usa bcrypt; RSA é exclusivamente didático. As duas tabelas-verdade consideram os demais controles satisfeitos.
