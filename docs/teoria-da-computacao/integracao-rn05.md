@@ -1,7 +1,0 @@
-# CarWear — RN05
-Acesso permitido = usuário autenticado e ativo E perfil autorizado. O servidor consulta o usuário e seu perfil no banco a cada sessão utilizada. bcryptjs verifica hashes bcrypt existentes. Cookies HttpOnly, SameSite Strict, Secure em produção. Sessões em memória expiram em 8 horas e são invalidadas no logout ou reinício. Usar uma instância do servidor; para múltiplas instâncias, migrar para armazenamento compartilhado.
-## Instalação e validação
-Executar npm install (atualiza package-lock.json), npm test e npm start com banco configurado. Não recriar o banco existente. Validar login, logout, usuário inativo, requisição sem sessão (401), edição de produto por operador (403), entrada e saída manual e consulta de vendas próprias. Alterar senhas de demonstração antes de publicar em produção; não reutilizar credenciais públicas. Limitação de tentativas em memória por IP; revisar proxy e proteção distribuída antes de produção.
-## Escopo
-Produtos e estoque protegidos; consultas de categorias e fornecedores permitidas. Relatório individual usa id_usuario da sessão, não do cliente. Permissões de vendas, cancelamento, clientes e demais módulos estão definidas, mas suas rotas ainda não existem e deverão usar exigir(acao) quando implementadas. O operador não acessa páginas administrativas pela navegação. As páginas estáticas são modelos sem dados privados; dados reais devem sempre passar pela API protegida. RSA acadêmico não é usado no login.
-Testes de permissões em tests/permissoes.test.js; execução e validação com banco ainda pendentes.
