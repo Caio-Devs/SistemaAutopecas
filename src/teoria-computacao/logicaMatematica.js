@@ -53,7 +53,7 @@ function tabelaVerdadeAcesso() {
             tabela.push({
                 A: representar(A),
                 P: representar(P),
-                "A âˆ§ P": representar(resultado),
+                "A ∧ P": representar(resultado),
                 Resultado: resultado
                     ? "Permitido"
                     : "Negado"
@@ -85,7 +85,7 @@ function tabelaVerdadeVenda() {
                     I: representar(I),
                     Q: representar(Q),
                     E: representar(E),
-                    "I âˆ§ Q âˆ§ E": representar(resultado),
+                    "I ∧ Q ∧ E": representar(resultado),
                     Resultado: resultado
                         ? "Aprovada"
                         : "Rejeitada"
