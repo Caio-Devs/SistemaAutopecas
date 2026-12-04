@@ -10,8 +10,8 @@ function resumir(produtos){
  const semEstoque=alertas.filter(a=>a.estoqueAtual===0).length;
  return {alertas,ativos:alertas.length,semEstoque,baixo:alertas.length-semEstoque,normal:fisicos.length-alertas.length};
 }
-// Consulta a fonte oficial para refletir qualquer venda confirmada, inclusive de outra instância.
-async function listar(){return resumir(await require("../models/produtoModel").listarTodos());}
+// Lê os produtos da Árvore AVL (Banco → Árvore → Sistema); a árvore é atualizada depois de cada commit.
+async function listar(){return resumir(require("./arvoreProdutos").arvore.listarEmOrdem());}
 // Chamar após o commit da venda, com os IDs dos produtos físicos alterados.
 async function aposVenda(ids){
  const {sincronizarProduto}=require("./arvoreProdutos");

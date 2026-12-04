@@ -1,7 +1,7 @@
 ﻿
 // ======================================================
-// GESTOR ÃGIL - TEORIA DA COMPUTAÃ‡ÃƒO
-// Algoritmo RSA - DemonstraÃ§Ã£o acadÃªmica
+// CARWEAR - TEORIA DA COMPUTAÇÃO
+// Algoritmo RSA - Demonstração acadêmica
 // ======================================================
 
 const {
@@ -13,7 +13,7 @@ const {
 } = require("./teoriaNumeros");
 
 // ======================================================
-// GeraÃ§Ã£o das chaves RSA
+// Geração das chaves RSA
 // ======================================================
 
 function gerarChavesRSA(p, q, e) {
@@ -22,17 +22,17 @@ function gerarChavesRSA(p, q, e) {
     q = BigInt(q);
     e = BigInt(e);
 
-    // Validar nÃºmeros primos
+    // Validar números primos
 
     if (!ehPrimo(p) || !ehPrimo(q)) {
         throw new Error(
-            "P e Q devem ser nÃºmeros primos."
+            "P e Q devem ser números primos."
         );
     }
 
     if (p === q) {
         throw new Error(
-            "Os nÃºmeros primos devem ser distintos."
+            "Os números primos devem ser distintos."
         );
     }
 
@@ -44,11 +44,11 @@ function gerarChavesRSA(p, q, e) {
 
     const phi = totienteEuler(p, q);
 
-    // Validar o expoente pÃºblico
+    // Validar o expoente público
 
     if (e <= 1n || e >= phi) {
         throw new Error(
-            "O expoente pÃºblico deve estar entre 1 e phi."
+            "O expoente público deve estar entre 1 e phi."
         );
     }
 
@@ -56,7 +56,7 @@ function gerarChavesRSA(p, q, e) {
 
     if (mdc(e, phi) !== 1n) {
         throw new Error(
-            "O expoente pÃºblico e phi devem ser coprimos."
+            "O expoente público e phi devem ser coprimos."
         );
     }
 
@@ -86,7 +86,7 @@ function gerarChavesRSA(p, q, e) {
 
 // ======================================================
 // Criptografia RSA
-// FÃ³rmula: C = m^e mod n
+// Fórmula: C = m^e mod n
 // ======================================================
 
 function criptografarRSA(mensagem, chavePublica) {
@@ -97,7 +97,7 @@ function criptografarRSA(mensagem, chavePublica) {
     const e = BigInt(chavePublica.e);
 
     if (n <= 1n || e <= 0n) {
-        throw new Error("Chave pÃºblica invÃ¡lida.");
+        throw new Error("Chave pública inválida.");
     }
 
     if (m < 0n || m >= n) {
@@ -111,7 +111,7 @@ function criptografarRSA(mensagem, chavePublica) {
 
 // ======================================================
 // Descriptografia RSA
-// FÃ³rmula: m = C^d mod n
+// Fórmula: m = C^d mod n
 // ======================================================
 
 function descriptografarRSA(
@@ -125,12 +125,12 @@ function descriptografarRSA(
     const d = BigInt(chavePrivada.d);
 
     if (n <= 1n || d <= 0n) {
-        throw new Error("Chave privada invÃ¡lida.");
+        throw new Error("Chave privada inválida.");
     }
 
     if (c < 0n || c >= n) {
         throw new Error(
-            "Mensagem cifrada invÃ¡lida."
+            "Mensagem cifrada inválida."
         );
     }
 
@@ -138,18 +138,18 @@ function descriptografarRSA(
 }
 
 // ======================================================
-// DemonstraÃ§Ã£o conforme o relatÃ³rio acadÃªmico
+// Demonstração conforme o relatório acadêmico
 // ======================================================
 
 function demonstrarRSA() {
 
-    // Valores apresentados no relatÃ³rio
+    // Valores apresentados no relatório
 
     const p = 5n;
     const q = 11n;
     const e = 3n;
 
-    // Identificador fictÃ­cio de pedido
+    // Identificador fictício de pedido
 
     const mensagemOriginal = 7n;
 
@@ -171,7 +171,7 @@ function demonstrarRSA() {
         chaves.chavePrivada
     );
 
-    // Verificar integridade da demonstraÃ§Ã£o
+    // Verificar integridade da demonstração
 
     const sucesso =
         mensagemOriginal === mensagemRecuperada;
@@ -186,7 +186,7 @@ function demonstrarRSA() {
 }
 
 // ======================================================
-// ExportaÃ§Ã£o das funÃ§Ãµes
+// Exportação das funções
 // ======================================================
 
 module.exports = {

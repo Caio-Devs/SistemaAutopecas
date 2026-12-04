@@ -1,43 +1,43 @@
 ﻿
 // ======================================================
-// GESTOR ÃGIL - TEORIA DA COMPUTAÃ‡ÃƒO
-// LÃ³gica MatemÃ¡tica e Tabelas-Verdade
+// CARWEAR - TEORIA DA COMPUTAÇÃO
+// Lógica Matemática e Tabelas-Verdade
 // ======================================================
 
-// ConjunÃ§Ã£o (E)
+// Conjunção (E)
 function conjuncao(p, q) {
     return p && q;
 }
 
-// DisjunÃ§Ã£o (OU)
+// Disjunção (OU)
 function disjuncao(p, q) {
     return p || q;
 }
 
-// NegaÃ§Ã£o (NÃƒO)
+// Negação (NÃO)
 function negacao(p) {
     return !p;
 }
 
-// ImplicaÃ§Ã£o (SE... ENTÃƒO)
+// Implicação (SE... ENTÃO)
 function implicacao(p, q) {
     return !p || q;
 }
 
-// EquivalÃªncia lÃ³gica
+// Equivalência lógica
 function equivalencia(p, q) {
     return p === q;
 }
 
-// RepresentaÃ§Ã£o de verdadeiro e falso
+// Representação de verdadeiro e falso
 function representar(valor) {
     return valor ? "V" : "F";
 }
 
 // ======================================================
 // TABELA-VERDADE 01
-// AutenticaÃ§Ã£o e autorizaÃ§Ã£o
-// ExpressÃ£o: A âˆ§ P
+// Autenticação e autorização
+// Expressão: A ∧ P
 // ======================================================
 
 function tabelaVerdadeAcesso() {
@@ -66,8 +66,8 @@ function tabelaVerdadeAcesso() {
 
 // ======================================================
 // TABELA-VERDADE 02
-// ValidaÃ§Ã£o de itens e estoque
-// ExpressÃ£o: I âˆ§ Q âˆ§ E
+// Validação de itens e estoque
+// Expressão: I ∧ Q ∧ E
 // ======================================================
 
 function tabelaVerdadeVenda() {
@@ -98,7 +98,7 @@ function tabelaVerdadeVenda() {
 }
 
 // ======================================================
-// ExibiÃ§Ã£o das tabelas no terminal
+// Exibição das tabelas no terminal
 // ======================================================
 
 function exibirTabelasVerdade() {
@@ -116,13 +116,13 @@ function exibirTabelasVerdade() {
     console.table(tabelaVerdadeVenda());
 }
 
-// ExecuÃ§Ã£o direta do arquivo
+// Execução direta do arquivo
 if (require.main === module) {
     exibirTabelasVerdade();
 }
 
 // ======================================================
-// ExportaÃ§Ã£o das funÃ§Ãµes
+// Exportação das funções
 // ======================================================
 
 module.exports = {

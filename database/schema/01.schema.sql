@@ -39,6 +39,7 @@ CREATE TABLE IF NOT EXISTS `autopecas`.`usuarios` (
   `id_perfil` INT NOT NULL,
   `ativo` TINYINT NOT NULL DEFAULT 1,
   `data_cadastro` DATETIME NULL DEFAULT CURRENT_TIMESTAMP,
+  `data_aceite_lgpd` DATETIME NULL,
   PRIMARY KEY (`id_usuario`),
   INDEX `fk_users_profiles_idx` (`id_perfil` ASC) VISIBLE,
   UNIQUE INDEX `user_login_UNIQUE` (`login_usuario` ASC) VISIBLE,
@@ -250,6 +251,19 @@ CREATE TABLE IF NOT EXISTS `autopecas`.`alertas` (
     REFERENCES `autopecas`.`produtos` (`id_produto`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION)
+ENGINE = InnoDB;
+
+
+-- -----------------------------------------------------
+-- Table `autopecas`.`controles_acesso`
+-- Permissões de cada operador e senha temporária (o servidor também cria se faltar)
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `autopecas`.`controles_acesso` (
+  `id_usuario` INT NOT NULL,
+  `permissoes` TEXT NULL,
+  `temporaria` TINYINT NOT NULL DEFAULT 0,
+  `versao` INT NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id_usuario`))
 ENGINE = InnoDB;
 
 

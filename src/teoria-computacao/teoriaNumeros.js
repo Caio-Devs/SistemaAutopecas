@@ -1,7 +1,7 @@
 ﻿
 // ======================================================
-// GESTOR ÃGIL - TEORIA DA COMPUTAÃ‡ÃƒO
-// Teoria dos NÃºmeros aplicada Ã  criptografia
+// CARWEAR - TEORIA DA COMPUTAÇÃO
+// Teoria dos Números aplicada à criptografia
 // ======================================================
 
 // Divisibilidade
@@ -17,7 +17,7 @@ function divisivel(a, b) {
 }
 
 // ======================================================
-// VerificaÃ§Ã£o de nÃºmeros primos
+// Verificação de números primos
 // ======================================================
 
 function ehPrimo(numero) {
@@ -61,13 +61,13 @@ function mdc(a, b) {
     return a;
 }
 
-// Verificar se dois nÃºmeros sÃ£o relativamente primos
+// Verificar se dois números são relativamente primos
 function relativamentePrimos(a, b) {
     return mdc(a, b) === 1n;
 }
 
 // ======================================================
-// AritmÃ©tica modular
+// Aritmética modular
 // ======================================================
 
 function modulo(a, n) {
@@ -76,13 +76,13 @@ function modulo(a, n) {
     n = BigInt(n);
 
     if (n <= 0n) {
-        throw new Error("O mÃ³dulo deve ser positivo.");
+        throw new Error("O módulo deve ser positivo.");
     }
 
     return ((a % n) + n) % n;
 }
 
-// CongruÃªncia modular: a â‰¡ b (mod n)
+// Congruência modular: a ≡ b (mod n)
 function congruentes(a, b, n) {
 
     return modulo(
@@ -92,8 +92,8 @@ function congruentes(a, b, n) {
 }
 
 // ======================================================
-// FunÃ§Ã£o totiente de Euler
-// Para dois nÃºmeros primos distintos
+// Função totiente de Euler
+// Para dois números primos distintos
 // Ï†(n) = (p - 1) * (q - 1)
 // ======================================================
 
@@ -153,7 +153,7 @@ function inversoModular(a, n) {
     n = BigInt(n);
 
     if (n <= 1n) {
-        throw new Error("MÃ³dulo invÃ¡lido.");
+        throw new Error("Módulo inválido.");
     }
 
     const resultado = euclidesEstendido(a, n);
@@ -161,7 +161,7 @@ function inversoModular(a, n) {
     if (resultado.mdc !== 1n) {
 
         throw new Error(
-            "O inverso modular nÃ£o existe."
+            "O inverso modular não existe."
         );
     }
 
@@ -169,7 +169,7 @@ function inversoModular(a, n) {
 }
 
 // ======================================================
-// ExponenciaÃ§Ã£o modular
+// Exponenciação modular
 // Calcular: base^expoente mod n
 // ======================================================
 
@@ -182,7 +182,7 @@ function potenciaModular(base, expoente, n) {
     if (n <= 0n || expoente < 0n) {
 
         throw new Error(
-            "MÃ³dulo ou expoente invÃ¡lido."
+            "Módulo ou expoente inválido."
         );
     }
 
@@ -207,7 +207,7 @@ function potenciaModular(base, expoente, n) {
 }
 
 // ======================================================
-// ExportaÃ§Ã£o das funÃ§Ãµes
+// Exportação das funções
 // ======================================================
 
 module.exports = {

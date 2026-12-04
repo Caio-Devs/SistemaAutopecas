@@ -5,6 +5,7 @@
 //   1. Recrie o banco com database/schema/01.schema.sql e database/seed/01.seed.sql
 //   2. Inicie o servidor: npm start
 //   3. Em outro terminal (Linux/Mac):  API_URL=http://localhost:3000 npm test
+//      (entra como admin/admin123; para outro usuário, defina API_LOGIN e API_SENHA)
 //      No Windows (PowerShell):        $env:API_URL="http://localhost:3000"; npm test
 //
 // Sem API_URL, estes testes são pulados e só os testes da Árvore AVL rodam.
@@ -16,10 +17,22 @@ const assert = require("node:assert/strict");
 const URL_BASE = process.env.API_URL;
 const pular = !URL_BASE && "defina API_URL para testar a API";
 
+let cookie; // sessão do admin, criada no primeiro pedido (a API exige login)
+
+async function entrar() {
+    const resposta = await fetch(URL_BASE + "/api/auth/login", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ login: process.env.API_LOGIN || "admin", senha: process.env.API_SENHA || "admin123" })
+    });
+    assert.equal(resposta.status, 200, "login do admin falhou");
+    return resposta.headers.get("set-cookie").split(";")[0];
+}
+
 async function chamar(metodo, caminho, corpo) {
+    cookie = cookie || await entrar();
     const resposta = await fetch(URL_BASE + caminho, {
         method: metodo,
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", Cookie: cookie },
         body: corpo ? JSON.stringify(corpo) : undefined
     });
     return { status: resposta.status, dados: await resposta.json() };

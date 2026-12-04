@@ -102,3 +102,27 @@
         </div>
     </div>
 </div>
+
+<!-- HU23 e HU24: produtos e entradas de cada fornecedor -->
+<div class="modal fade" id="modalHistoricoFornecedor" tabindex="-1" aria-labelledby="tituloHistoricoFornecedor" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="tituloHistoricoFornecedor">Histórico do fornecedor</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+                <form class="row g-2 align-items-end mb-3" id="filtroHistoricoFornecedor">
+                    <div class="col-sm-4"><label for="inicioHistoricoFornecedor" class="form-label">De</label><input type="date" class="form-control" id="inicioHistoricoFornecedor"></div>
+                    <div class="col-sm-4"><label for="fimHistoricoFornecedor" class="form-label">Até</label><input type="date" class="form-control" id="fimHistoricoFornecedor"></div>
+                    <div class="col-sm-4"><button type="submit" class="btn btn-outline-primary w-100">Filtrar</button></div>
+                </form>
+                <p class="mb-2"><strong>Produtos já comprados:</strong> <span id="produtosFornecedor">—</span></p>
+                <div class="table-responsive"><table class="table table-sm align-middle">
+                    <thead><tr><th>Data</th><th>Código</th><th>Produto</th><th class="text-end">Quantidade</th></tr></thead>
+                    <tbody id="entradasFornecedor"></tbody>
+                </table></div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -102,4 +102,32 @@ async function totaisPorProduto({ inicio, fim }) {
     return linhas;
 }
 
-module.exports = { inserir, inserirItem, listar, buscarPorId, itens, totaisDesde, totaisPorProduto };
+/**
+ * Unidades vendidas por produto em três faixas de 30 dias (RF32):
+ * faixa 0 = últimos 30 dias, 1 = 31 a 60 dias atrás, 2 = 61 a 90 dias atrás.
+ */
+async function quantidadesUltimos90Dias() {
+    const [linhas] = await pool.query(
+        `SELECT i.id_produto AS idProduto,
+                FLOOR(DATEDIFF(CURDATE(), DATE(v.data_venda)) / 30) AS faixa,
+                SUM(i.quantidade) AS quantidade
+           FROM item_venda i
+           JOIN vendas v ON v.id_venda = i.id_venda
+          WHERE v.data_venda >= CURDATE() - INTERVAL 89 DAY
+          GROUP BY i.id_produto, faixa`
+    );
+    return linhas;
+}
+
+/** Há quantos dias foi a primeira venda de cada produto (HU35: precisa de 3 meses de histórico). */
+async function diasDesdePrimeiraVenda() {
+    const [linhas] = await pool.query(
+        `SELECT i.id_produto AS idProduto, DATEDIFF(CURDATE(), DATE(MIN(v.data_venda))) AS dias
+           FROM item_venda i
+           JOIN vendas v ON v.id_venda = i.id_venda
+          GROUP BY i.id_produto`
+    );
+    return linhas;
+}
+
+module.exports = { quantidadesUltimos90Dias, diasDesdePrimeiraVenda, inserir, inserirItem, listar, buscarPorId, itens, totaisDesde, totaisPorProduto };

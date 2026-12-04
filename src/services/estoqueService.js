@@ -22,6 +22,13 @@ const FORNECEDOR_PADRAO_ID = () => Number(process.env.FORNECEDOR_PADRAO_ID) || 1
 const MOTIVOS_ENTRADA = ["COMPRA", "AJUSTE"];
 const MOTIVOS_SAIDA = ["PERDA", "AJUSTE"];
 
+/** HU10 e RN05: só o Administrador faz ajuste de estoque. */
+function conferirAjuste(motivo, usuario) {
+    if (motivo === "AJUSTE" && usuario.perfil !== "administrador") {
+        throw new ErroNegocio("Só o Administrador pode fazer ajuste de estoque.", 403);
+    }
+}
+
 /** "Normal", "Crítico" ou "Sem estoque". Serviços não têm situação de estoque. */
 function situacaoDoEstoque(produto) {
     if (produto.tipo !== "FISICO") return null;
@@ -75,13 +82,14 @@ async function resumo() {
 }
 
 /** Histórico de movimentações. O nome do produto vem da Árvore AVL. */
-async function historico({ inicio, fim, tipo, produto } = {}) {
+async function historico({ inicio, fim, tipo, produto, fornecedor } = {}) {
     const dataValida = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d || "");
     const movimentacoes = await movimentacaoModel.listar({
         inicio: dataValida(inicio) ? inicio : null,
         fim: dataValida(fim) ? fim : null,
         tipo: ["ENTRADA", "SAIDA"].includes(tipo) ? tipo : null,
-        idProduto: Number.isInteger(Number(produto)) && Number(produto) > 0 ? Number(produto) : null
+        idProduto: Number.isInteger(Number(produto)) && Number(produto) > 0 ? Number(produto) : null,
+        idFornecedor: Number.isInteger(Number(fornecedor)) && Number(fornecedor) > 0 ? Number(fornecedor) : null
     });
 
     return movimentacoes.map((m) => {
@@ -134,6 +142,7 @@ async function registrarEntrada(dados, usuario) {
     const quantidade = validarQuantidade(dados.quantidade);
     const motivo = dados.motivo || "COMPRA";
     if (!MOTIVOS_ENTRADA.includes(motivo)) throw new ErroNegocio("Motivo de entrada inválido.");
+    conferirAjuste(motivo, usuario);
     const dataHora = lerData(dados.data);
 
     let idFornecedor = FORNECEDOR_PADRAO_ID();
@@ -162,6 +171,7 @@ async function registrarSaida(dados, usuario) {
     const quantidade = validarQuantidade(dados.quantidade);
     const motivo = dados.motivo || "PERDA";
     if (!MOTIVOS_SAIDA.includes(motivo)) throw new ErroNegocio("Motivo de saída inválido.");
+    conferirAjuste(motivo, usuario);
     const dataHora = lerData(dados.data);
 
     await emTransacao(async (conexao) => {

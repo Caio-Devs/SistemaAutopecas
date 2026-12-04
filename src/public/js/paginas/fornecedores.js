@@ -27,6 +27,7 @@ window.CarWear.paginas.fornecedores = {
                         <td>${f.telefone ? C.esc(f.telefone) : `<span class="text-secondary">—</span>`}</td>
                         <td><span class="badge ${ativo ? "text-bg-success" : "text-bg-secondary"}">${ativo ? "Ativo" : "Inativo"}</span></td>
                         <td class="text-center text-nowrap"><div class="d-inline-flex gap-1">
+                            <button class="btn btn-sm btn-outline-primary" data-acao="historico" data-id="${f.idFornecedor}" title="Histórico" aria-label="Histórico de ${nome}"><i class="bi bi-clock-history"></i></button>
                             ${ativo ? `<button class="btn btn-sm btn-outline-secondary" data-acao="editar" data-id="${f.idFornecedor}" title="Editar" aria-label="Editar ${nome}"><i class="bi bi-pencil"></i></button>` : ""}
                             <button class="btn btn-sm btn-outline-${ativo ? "warning" : "success"}" data-acao="${ativo ? "inativar" : "reativar"}" data-id="${f.idFornecedor}"
                                     title="${ativo ? "Inativar" : "Reativar"}" aria-label="${ativo ? "Inativar" : "Reativar"} ${nome}">
@@ -82,6 +83,34 @@ window.CarWear.paginas.fornecedores = {
             }
         }
 
+        // HU23 e HU24: entradas por compra deste fornecedor, com filtro por período.
+        let fornecedorDoHistorico = null;
+        async function carregarHistorico() {
+            const corpo = $("entradasFornecedor");
+            corpo.innerHTML = `<tr><td colspan="4" class="text-secondary">Carregando...</td></tr>`;
+            const filtros = new URLSearchParams({ fornecedor: fornecedorDoHistorico.idFornecedor, tipo: "ENTRADA" });
+            if ($("inicioHistoricoFornecedor").value) filtros.set("inicio", $("inicioHistoricoFornecedor").value);
+            if ($("fimHistoricoFornecedor").value) filtros.set("fim", $("fimHistoricoFornecedor").value);
+            try {
+                const entradas = (await C.api.get(`/api/estoque/movimentacoes?${filtros}`)).filter((m) => m.motivo === "COMPRA");
+                const produtos = [...new Set(entradas.map((m) => m.produto))].sort();
+                $("produtosFornecedor").textContent = produtos.length ? produtos.join(", ") : "nenhum no período";
+                corpo.innerHTML = entradas.length === 0
+                    ? `<tr><td colspan="4" class="text-center text-secondary py-3">Nenhuma entrada encontrada.</td></tr>`
+                    : entradas.map((m) => `<tr><td>${C.esc(C.dataHora(m.dataHora))}</td><td>${C.esc(m.codigo)}</td><td>${C.esc(m.produto)}</td><td class="text-end">${C.numero(m.quantidade)}</td></tr>`).join("");
+            } catch (e) {
+                corpo.innerHTML = `<tr><td colspan="4" class="text-danger">${C.esc(e.message)}</td></tr>`;
+            }
+        }
+        function abrirHistorico(fornecedor) {
+            fornecedorDoHistorico = fornecedor;
+            $("tituloHistoricoFornecedor").textContent = `Histórico de ${fornecedor.nome}`;
+            $("filtroHistoricoFornecedor").reset();
+            C.modal("modalHistoricoFornecedor").show();
+            carregarHistorico();
+        }
+        $("filtroHistoricoFornecedor").addEventListener("submit", (e) => { e.preventDefault(); carregarHistorico(); });
+
         $("btnNovoFornecedor").addEventListener("click", () => abrirFormulario(null));
         $("formFornecedor").addEventListener("submit", salvar);
         $("pesquisaFornecedor").addEventListener("input", desenhar);
@@ -91,6 +120,7 @@ window.CarWear.paginas.fornecedores = {
             const fornecedor = fornecedores.find((f) => f.idFornecedor === Number(botao.dataset.id));
             if (!fornecedor) return;
             if (botao.dataset.acao === "editar") return abrirFormulario(fornecedor);
+            if (botao.dataset.acao === "historico") return abrirHistorico(fornecedor);
             try {
                 const r = await C.api.patch(`/api/fornecedores/${fornecedor.idFornecedor}/${botao.dataset.acao}`, {});
                 C.mensagem(mensagens, r.mensagem);

@@ -1,12 +1,12 @@
 ﻿
 /*
- * Projeto Integrador - Gestor Ãgil
- * Disciplina: Teoria da ComputaÃ§Ã£o
- * MÃ³dulo: Regras de NegÃ³cio
+ * Projeto Integrador - CarWear
+ * Disciplina: Teoria da Computação
+ * Módulo: Regras de Negócio
  */
 
 // ======================================================
-// RN01 - ValidaÃ§Ã£o do cadastro de produtos
+// RN01 - Validação do cadastro de produtos
 // ======================================================
 
 function validarCadastroProduto(
@@ -15,7 +15,7 @@ function validarCadastroProduto(
     categoriasValidas
 ) {
 
-    // U: Identificador Ãºnico
+    // U: Identificador único
     const U =
         typeof produto.codigo === "string" &&
         produto.codigo.trim() !== "" &&
@@ -23,40 +23,40 @@ function validarCadastroProduto(
             p => p.codigo === produto.codigo
         );
 
-    // D: DescriÃ§Ã£o preenchida
+    // D: Descrição preenchida
     const D =
         typeof produto.descricao === "string" &&
         produto.descricao.trim() !== "";
 
-    // K: Categoria vÃ¡lida
+    // K: Categoria válida
     const K = categoriasValidas.includes(
         produto.categoria
     );
 
-    // P: PreÃ§o maior ou igual a zero
+    // P: Preço maior ou igual a zero
     const P =
         Number.isFinite(produto.preco) &&
         produto.preco >= 0;
 
-    // ConjunÃ§Ã£o lÃ³gica: U âˆ§ D âˆ§ K âˆ§ P
+    // Conjunção lógica: U ∧ D ∧ K ∧ P
     const cadastroValido = U && D && K && P;
 
     const erros = [];
 
     if (!U) {
-        erros.push("Identificador invÃ¡lido ou duplicado.");
+        erros.push("Identificador inválido ou duplicado.");
     }
 
     if (!D) {
-        erros.push("DescriÃ§Ã£o obrigatÃ³ria.");
+        erros.push("Descrição obrigatória.");
     }
 
     if (!K) {
-        erros.push("Categoria invÃ¡lida.");
+        erros.push("Categoria inválida.");
     }
 
     if (!P) {
-        erros.push("O preÃ§o deve ser maior ou igual a zero.");
+        erros.push("O preço deve ser maior ou igual a zero.");
     }
 
     return {
@@ -69,7 +69,7 @@ function validarCadastroProduto(
 
 
 // ======================================================
-// RN02 - ValidaÃ§Ã£o dos itens e total da venda
+// RN02 - Validação dos itens e total da venda
 // ======================================================
 
 function validarVenda(venda) {
@@ -90,7 +90,7 @@ function validarVenda(venda) {
         };
     }
 
-    // ValidaÃ§Ã£o dos dados utilizados no cÃ¡lculo
+    // Validação dos dados utilizados no cálculo
     const itensValidos = venda.itens.every(item =>
         Number.isSafeInteger(item.quantidade) &&
         item.quantidade > 0 &&
@@ -102,11 +102,11 @@ function validarVenda(venda) {
         return {
             regra: "RN02",
             valido: false,
-            erros: ["Existem itens com valores invÃ¡lidos."]
+            erros: ["Existem itens com valores inválidos."]
         };
     }
 
-    // SomatÃ³rio dos subtotais em centavos
+    // Somatório dos subtotais em centavos
     const totalCentavos = venda.itens.reduce(
         (total, item) =>
             total +
@@ -125,11 +125,11 @@ function validarVenda(venda) {
 
     if (!T) {
         erros.push(
-            "O total informado nÃ£o corresponde Ã  soma dos itens."
+            "O total informado não corresponde à soma dos itens."
         );
     }
 
-    // ConjunÃ§Ã£o lÃ³gica: I âˆ§ T
+    // Conjunção lógica: I ∧ T
     const vendaValida = I && T;
 
     return {
@@ -143,7 +143,7 @@ function validarVenda(venda) {
 
 
 // ======================================================
-// RN03 e RN12 - ValidaÃ§Ã£o de quantidade e estoque
+// RN03 e RN12 - Validação de quantidade e estoque
 // ======================================================
 
 function validarEstoque(venda, catalogo) {
@@ -162,11 +162,11 @@ function validarEstoque(venda, catalogo) {
             regra: "RN03/RN12",
             valido: false,
             movimentacoes: [],
-            erros: ["A venda nÃ£o possui itens."]
+            erros: ["A venda não possui itens."]
         };
     }
 
-    // Q: Todas as quantidades sÃ£o positivas
+    // Q: Todas as quantidades são positivas
     const Q = venda.itens.every(item =>
         Number.isSafeInteger(item.quantidade) &&
         item.quantidade > 0
@@ -185,7 +185,7 @@ function validarEstoque(venda, catalogo) {
 
         if (!produto) {
             erros.push(
-                `Item ${item.codigo} nÃ£o encontrado.`
+                `Item ${item.codigo} não encontrado.`
             );
             continue;
         }
@@ -197,14 +197,14 @@ function validarEstoque(venda, catalogo) {
             continue;
         }
 
-        // RN12: ServiÃ§os nÃ£o movimentam estoque
+        // RN12: Serviços não movimentam estoque
         if (produto.tipo === "servico") {
             continue;
         }
 
         if (produto.tipo !== "produto") {
             erros.push(
-                `Tipo invÃ¡lido para ${item.codigo}.`
+                `Tipo inválido para ${item.codigo}.`
             );
             continue;
         }
@@ -236,20 +236,20 @@ function validarEstoque(venda, catalogo) {
             !Number.isSafeInteger(quantidade)
         ) {
             E = false;
-            erros.push(`Estoque invÃ¡lido: ${codigo}.`);
+            erros.push(`Estoque inválido: ${codigo}.`);
             continue;
         }
 
         const saldoFinal = estoqueAtual - quantidade;
 
-        // RN03: O saldo nÃ£o pode ficar negativo
+        // RN03: O saldo não pode ficar negativo
         if (saldoFinal < 0) {
 
             E = false;
 
             erros.push(
                 `Estoque insuficiente para ${codigo}. ` +
-                `DisponÃ­vel: ${estoqueAtual}. ` +
+                `Disponível: ${estoqueAtual}. ` +
                 `Solicitado: ${quantidade}.`
             );
 
@@ -264,7 +264,7 @@ function validarEstoque(venda, catalogo) {
         }
     }
 
-    // ConjunÃ§Ã£o lÃ³gica: I âˆ§ Q âˆ§ E
+    // Conjunção lógica: I ∧ Q ∧ E
     const valido = I && Q && E && erros.length === 0;
 
     return {
@@ -315,7 +315,7 @@ function processarVendaAtomica(
             );
         }
 
-        // BEGIN - InÃ­cio da transaÃ§Ã£o simulada
+        // BEGIN - Início da transação simulada
         const catalogoTemporario =
             structuredClone(catalogo);
 
@@ -342,7 +342,7 @@ function processarVendaAtomica(
         // Simular uma falha antes do COMMIT
         if (simularFalha) {
             throw new Error(
-                "Falha simulada durante a transaÃ§Ã£o."
+                "Falha simulada durante a transação."
             );
         }
 
@@ -356,7 +356,7 @@ function processarVendaAtomica(
                 resultadoEstoque.movimentacoes.length > 0,
             catalogo: catalogoTemporario,
             vendas: vendasTemporarias,
-            mensagem: "Venda concluÃ­da com sucesso."
+            mensagem: "Venda concluída com sucesso."
         };
 
     } catch (erro) {
@@ -377,7 +377,7 @@ function processarVendaAtomica(
 
 
 // ======================================================
-// RN05 - AutenticaÃ§Ã£o e autorizaÃ§Ã£o
+// RN05 - Autenticação e autorização
 // ======================================================
 
 const permissoes = {
@@ -406,12 +406,12 @@ const permissoes = {
 
 function validarAcesso(usuario, acao) {
 
-    // A: UsuÃ¡rio autenticado e ativo
+    // A: Usuário autenticado e ativo
     const A =
         usuario?.autenticado === true &&
         usuario?.ativo === true;
 
-    // Identificar as permissÃµes do perfil
+    // Identificar as permissões do perfil
     const perfil = usuario?.perfil;
 
     const acoesPermitidas =
@@ -419,23 +419,23 @@ function validarAcesso(usuario, acao) {
             ? permissoes[perfil]
             : [];
 
-    // P: UsuÃ¡rio autorizado para a aÃ§Ã£o
+    // P: Usuário autorizado para a ação
     const P = acoesPermitidas.includes(acao);
 
-    // ConjunÃ§Ã£o lÃ³gica: A âˆ§ P
+    // Conjunção lógica: A ∧ P
     const L = A && P;
 
     const erros = [];
 
     if (!A) {
         erros.push(
-            "UsuÃ¡rio nÃ£o autenticado ou inativo."
+            "Usuário não autenticado ou inativo."
         );
     }
 
     if (!P) {
         erros.push(
-            "UsuÃ¡rio sem permissÃ£o para esta operaÃ§Ã£o."
+            "Usuário sem permissão para esta operação."
         );
     }
 
@@ -451,7 +451,7 @@ function validarAcesso(usuario, acao) {
 }
 
 // ======================================================
-// IntegraÃ§Ã£o da RN05 com a RN04
+// Integração da RN05 com a RN04
 // ======================================================
 
 function registrarVenda(
@@ -467,7 +467,7 @@ function registrarVenda(
         "registrar_venda"
     );
 
-    // Impedir operaÃ§Ãµes nÃ£o autorizadas
+    // Impedir operações não autorizadas
     if (!acesso.valido) {
 
         return {
@@ -482,7 +482,7 @@ function registrarVenda(
         };
     }
 
-    // Executar a venda apÃ³s autorizaÃ§Ã£o
+    // Executar a venda após autorização
     return processarVendaAtomica(
         venda,
         catalogo,
@@ -492,7 +492,7 @@ function registrarVenda(
 }
 
 // ======================================================
-// ExportaÃ§Ã£o das funÃ§Ãµes
+// Exportação das funções
 // ======================================================
 
 module.exports = {

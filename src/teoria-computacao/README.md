@@ -1,28 +1,28 @@
-﻿# Teoria da ComputaÃ§Ã£o â€” Gestor Ãgil
+﻿# Teoria da Computação — CarWear
 
 ## Objetivo
 
-Aplicar os conceitos de Teoria da ComputaÃ§Ã£o ao sistema de gestÃ£o de autopeÃ§as Gestor Ãgil, utilizando lÃ³gica matemÃ¡tica, formalizaÃ§Ã£o de regras de negÃ³cio, teoria dos nÃºmeros e criptografia RSA.
+Aplicar os conceitos de Teoria da Computação ao sistema de gestão de autopeças CarWear, utilizando lógica matemática, formalização de regras de negócio, teoria dos números e criptografia RSA.
 
 ## Estrutura dos arquivos
 
 | Arquivo | Responsabilidade |
 |---|---|
-| regrasNegocio.js | ValidaÃ§Ã£o das regras de negÃ³cio |
-| logicaMatematica.js | Conectivos lÃ³gicos e tabelas-verdade |
-| teoriaNumeros.js | OperaÃ§Ãµes matemÃ¡ticas e aritmÃ©tica modular |
+| regrasNegocio.js | Validação das regras de negócio |
+| logicaMatematica.js | Conectivos lógicos e tabelas-verdade |
+| teoriaNumeros.js | Operações matemáticas e aritmética modular |
 | rsa.js | Criptografia e descriptografia RSA |
 | testes.js | Testes automatizados |
-| main.js | Menu de demonstraÃ§Ã£o acadÃªmica |
+| main.js | Menu de demonstração acadêmica |
 
 ## Regras implementadas
 
-- RN01 â€” ValidaÃ§Ã£o do cadastro de produtos.
-- RN02 â€” ValidaÃ§Ã£o de vendas.
-- RN03 â€” Controle de estoque nÃ£o negativo.
-- RN04 â€” SimulaÃ§Ã£o de atomicidade das vendas.
-- RN05 â€” AutenticaÃ§Ã£o e autorizaÃ§Ã£o simuladas.
-- RN12 â€” ServiÃ§os sem movimentaÃ§Ã£o de estoque.
+- RN01 — Validação do cadastro de produtos.
+- RN02 — Validação de vendas.
+- RN03 — Controle de estoque não negativo.
+- RN04 — Simulação de atomicidade das vendas.
+- RN05 — Autenticação e autorização simuladas.
+- RN12 — Serviços sem movimentação de estoque.
 
 ## Tecnologias utilizadas
 
@@ -46,32 +46,32 @@ Na pasta raiz do projeto, execute:
 
 | Categoria | Aprovados | Reprovados |
 |---|---:|---:|
-| Regras de negÃ³cio | 33 | 0 |
-| LÃ³gica matemÃ¡tica | 9 | 0 |
-| Teoria dos nÃºmeros | 14 | 0 |
+| Regras de negócio | 33 | 0 |
+| Lógica matemática | 9 | 0 |
+| Teoria dos números | 14 | 0 |
 | Criptografia RSA | 12 | 0 |
 | Total | 68 | 0 |
 
 Aproveitamento: 100%.
 
-## DemonstraÃ§Ã£o RSA
+## Demonstração RSA
 
 - p = 5
 - q = 11
 - n = 55
 - Ï†(n) = 40
-- Chave pÃºblica: (55, 3)
+- Chave pública: (55, 3)
 - Chave privada: (55, 27)
 - Mensagem original: 7
 - Mensagem criptografada: 13
 - Mensagem recuperada: 7
 
-## ConsideraÃ§Ãµes sobre a integraÃ§Ã£o
+## Considerações sobre a integração
 
-O mÃ³dulo funciona independentemente do banco de dados, utilizando dados simulados.
+O módulo funciona independentemente do banco de dados, utilizando dados simulados.
 
-As transaÃ§Ãµes reais, a persistÃªncia dos dados e a autenticaÃ§Ã£o deverÃ£o ser integradas posteriormente ao backend e ao banco de dados.
+As transações reais, a persistência dos dados e a autenticação deverão ser integradas posteriormente ao backend e ao banco de dados.
 
-O RSA possui finalidade exclusivamente acadÃªmica, nÃ£o sendo adequado para seguranÃ§a em produÃ§Ã£o.
+O RSA possui finalidade exclusivamente acadêmica, não sendo adequado para segurança em produção.
 
-A integraÃ§Ã£o demonstrativa com o front-end encontra-se em uma branch separada e ainda nÃ£o foi integralmente validada pelo navegador.
+A integração demonstrativa com o front-end encontra-se em uma branch separada e ainda não foi integralmente validada pelo navegador.

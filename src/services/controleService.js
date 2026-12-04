@@ -1,9 +1,9 @@
 const crypto=require("node:crypto");
 const bcrypt=require("bcryptjs");
-const {pool,emTransacao}=require("../config/database");
+const {pool,emTransacao,garantirColuna}=require("../config/database");
 const {acoesOperador}=require("../middlewares/permissoes");
-let pronta;
-function preparar(){return pronta||(pronta=pool.query("CREATE TABLE IF NOT EXISTS controles_acesso (id_usuario INT NOT NULL PRIMARY KEY, permissoes TEXT NULL, temporaria TINYINT NOT NULL DEFAULT 0, versao INT NOT NULL DEFAULT 0)").catch(e=>{pronta=null;throw e;}));}
+let pronta; // só cria a tabela se faltar: o usuário restrito do banco (BD II) não tem CREATE
+function preparar(){return pronta||(pronta=pool.query("SELECT 1 FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='controles_acesso'").then(([t])=>t.length||pool.query("CREATE TABLE IF NOT EXISTS controles_acesso (id_usuario INT NOT NULL PRIMARY KEY, permissoes TEXT NULL, temporaria TINYINT NOT NULL DEFAULT 0, versao INT NOT NULL DEFAULT 0)")).then(()=>garantirColuna("usuarios","data_aceite_lgpd","DATETIME NULL")).catch(e=>{pronta=null;throw e;}));}
 function erro(m){throw Object.assign(new Error(m),{status:400,statusCode:400});}
 function validarPermissoes(p){if(!Array.isArray(p)||p.some(a=>!acoesOperador.includes(a)))erro("Permissões inválidas.");return [...new Set(p)];}
 function senhaTemporaria(){return crypto.randomBytes(9).toString("base64url");}

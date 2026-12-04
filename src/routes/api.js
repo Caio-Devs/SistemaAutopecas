@@ -29,8 +29,8 @@ router.post("/controles",exigir("gerenciar_funcionarios"),tratar(async(req,res)=
 router.put("/controles/:id",exigir("gerenciar_funcionarios"),tratar(async(req,res)=>res.json(await controles.alterar(req.params.id,req.body))));
 router.post("/controles/:id/senha",exigir("gerenciar_funcionarios"),tratar(async(req,res)=>res.json(await controles.redefinir(req.params.id))));
 router.get("/funcionarios", exigir("gerenciar_funcionarios"), tratar(async (req, res) => res.json(await require("../services/funcionarioService").listar())));
-router.get("/alertas", exigir("consultar_alertas"), tratar(require("../controllers/alertaController").listar));
 const despesaController = require("../controllers/despesaController");
+router.get("/despesas/anomalias", exigir("gerenciar_despesas"), tratar(despesaController.anomalias));
 router.get("/despesas/categorias", exigir("gerenciar_despesas"), tratar(despesaController.categorias));
 router.get("/despesas", exigir("gerenciar_despesas"), tratar(despesaController.listar));
 router.post("/despesas", exigir("gerenciar_despesas"), tratar(despesaController.cadastrar));
@@ -41,6 +41,10 @@ router.get("/vendas/minhas", exigir("consultar_vendas_proprias"), tratar(async(r
  res.json(vendas);
 }));
 router.use(arvoreDisponivel);
+
+// Alertas e previsão de demanda: leem os produtos da Árvore AVL
+router.get("/alertas", exigir("consultar_alertas"), tratar(require("../controllers/alertaController").listar));
+router.get("/previsao", exigir("consultar_alertas"), tratar(require("../controllers/alertaController").previsao));
 
 // Produtos e serviços
 router.get("/produtos", exigir("consultar_produtos"), tratar(produtoController.listar));

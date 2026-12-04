@@ -13,6 +13,11 @@ window.CarWear.paginas.estoque = {
         let produtosMovimentaveis = [];   // produtos físicos e ativos (para os selects)
         let produtoDoHistorico = null;    // filtro do histórico por produto
 
+        // HU10: ajuste de estoque só para o Administrador (o servidor também confere).
+        if (!C.usuario || C.usuario.perfil !== "administrador") {
+            raiz.querySelectorAll('#motivoEntrada option[value="AJUSTE"], #motivoSaida option[value="AJUSTE"]').forEach((o) => o.remove());
+        }
+
         const NOMES_MOTIVO = { COMPRA: "Compra de mercadoria", VENDA: "Venda", PERDA: "Perda ou dano", AJUSTE: "Ajuste de estoque" };
 
         // ------------------------------------------

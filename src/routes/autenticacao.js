@@ -17,6 +17,7 @@ router.post("/login",tratar(async(req,res)=>{
  auth.sair(req); res.cookie("carwear_session",r.token,{...auth.cookie,maxAge:auth.duracao}); res.json(r.usuario);
 }));
 router.get("/me",tratar(async(req,res)=>{const u=await auth.usuario(req); if(!u) return res.status(401).json({erro:"Faça login."}); res.json(u);}));
+router.post("/aceite-lgpd",tratar(async(req,res)=>{const u=await auth.usuario(req);if(!u)return res.status(401).json({erro:"Faça login."});await auth.aceitarLgpd(u.idUsuario);res.json({ok:true});}));
 router.post("/logout",(req,res)=>{auth.sair(req);res.clearCookie("carwear_session",auth.cookie);res.json({ok:true});});
 router.post("/senha",tratar(async(req,res)=>{const u=await auth.usuario(req);if(!u)return res.status(401).json({erro:"Faça login."});await require("../services/controleService").trocar(u.idUsuario,req.body?.atual,req.body?.nova);auth.sair(req);res.clearCookie("carwear_session",auth.cookie);res.json({ok:true});}));
 module.exports=router;

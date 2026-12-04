@@ -1,27 +1,34 @@
 @startuml
-title Diagrama de Implantação – CarWear
 left to right direction
+skinparam monochrome true
+skinparam shadowing false
 
 node "Computador do usuário" <<device>> {
-  node "Navegador web" <<executionEnvironment>> {
-    artifact "Telas do CarWear\n(index.html e pages/*.html,\nBootstrap 5, Chart.js)" as front
+  node "Navegador" <<execution environment>> {
+    artifact "index.html, pages/*.html, js/*.js" as front
   }
 }
 
-node "Render (Web Service)" <<device>> {
-  node "Node.js" <<executionEnvironment>> {
-    artifact "Aplicação CarWear\n(Express, padrão MVC,\nAPI JSON)" as back
-    component "Árvore AVL de produtos\n(em memória)" as avl
+node "Render" <<device>> {
+  node "Node.js" <<execution environment>> {
+    artifact "server.js (Express)" as back
   }
 }
 
-node "Serviço de banco MySQL" <<device>> {
-  node "MySQL 8" <<executionEnvironment>> {
-    database "autopecas" as db
+node "TiDB Cloud" <<device>> {
+  database "autopecas" as db
+}
+
+node "Computador do grupo" <<device>> {
+  node "Node.js " <<execution environment>> {
+    artifact "server.js (Express) " as backlocal
+  }
+  node "MySQL 8" <<execution environment>> {
+    database "autopecas " as dblocal
   }
 }
 
-front --> back : HTTPS\n(páginas e fetch /api)
-back ..> avl : usa
-back --> db : mysql2\nTCP 3306
+front -- back : HTTPS
+back -- db : TCP 4000 (TLS)
+backlocal -- dblocal : TCP 3306
 @enduml

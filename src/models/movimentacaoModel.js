@@ -19,7 +19,7 @@ async function inserir(conexao, mov) {
  * Histórico de movimentações com filtros opcionais.
  * O nome do produto NÃO vem daqui: o service busca na Árvore AVL.
  */
-async function listar({ inicio, fim, tipo, idProduto, limite = 100 }) {
+async function listar({ inicio, fim, tipo, idProduto, idFornecedor, limite = 100 }) {
     const condicoes = [];
     const valores = [];
 
@@ -27,6 +27,7 @@ async function listar({ inicio, fim, tipo, idProduto, limite = 100 }) {
     if (fim)    { condicoes.push("m.data_hora <= ?"); valores.push(`${fim} 23:59:59`); }
     if (tipo)   { condicoes.push("m.tipo = ?");       valores.push(tipo); }
     if (idProduto) { condicoes.push("m.id_produto = ?"); valores.push(idProduto); }
+    if (idFornecedor) { condicoes.push("m.id_fornecedor = ?"); valores.push(idFornecedor); }
 
     const onde = condicoes.length ? `WHERE ${condicoes.join(" AND ")}` : "";
     valores.push(limite);

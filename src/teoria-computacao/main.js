@@ -1,6 +1,6 @@
 ﻿
 // ======================================================
-// GESTOR ÃGIL - TEORIA DA COMPUTAÃ‡ÃƒO
+// CARWEAR - TEORIA DA COMPUTAÇÃO
 // Arquivo principal
 // Projeto Integrador - SENAI FATESG
 // ======================================================
@@ -13,7 +13,7 @@ const numeros = require("./teoriaNumeros");
 const rsa = require("./rsa");
 const testes = require("./testes");
 
-// Interface de comunicaÃ§Ã£o com o terminal
+// Interface de comunicação com o terminal
 
 const terminal = readline.createInterface({
     input: process.stdin,
@@ -21,7 +21,7 @@ const terminal = readline.createInterface({
 });
 
 // ======================================================
-// ApresentaÃ§Ã£o do sistema
+// Apresentação do sistema
 // ======================================================
 
 function exibirCabecalho() {
@@ -33,7 +33,7 @@ function exibirCabecalho() {
 }
 
 // ======================================================
-// Regras de negÃ³cio implementadas
+// Regras de negócio implementadas
 // ======================================================
 
 function exibirRegrasNegocio() {
@@ -87,7 +87,7 @@ function exibirRegrasNegocio() {
 }
 
 // ======================================================
-// DemonstraÃ§Ã£o de teoria dos nÃºmeros
+// Demonstração de teoria dos números
 // ======================================================
 
 function exibirTeoriaNumeros() {
@@ -146,7 +146,7 @@ function exibirTeoriaNumeros() {
 }
 
 // ======================================================
-// DemonstraÃ§Ã£o de criptografia RSA
+// Demonstração de criptografia RSA
 // ======================================================
 
 function exibirRSA() {
@@ -220,7 +220,7 @@ function exibirRSA() {
 }
 
 // ======================================================
-// Executar todas as demonstraÃ§Ãµes
+// Executar todas as demonstrações
 // ======================================================
 
 function executarDemonstracoes() {
@@ -261,7 +261,7 @@ function exibirMenu() {
 }
 
 // ======================================================
-// Processamento das opÃ§Ãµes
+// Processamento das opções
 // ======================================================
 
 function processarOpcao(opcao) {
@@ -325,7 +325,7 @@ function processarOpcao(opcao) {
 }
 
 // ======================================================
-// InicializaÃ§Ã£o do programa
+// Inicialização do programa
 // ======================================================
 
 exibirMenu();

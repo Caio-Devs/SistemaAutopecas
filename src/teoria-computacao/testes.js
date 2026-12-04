@@ -1,6 +1,6 @@
 ﻿
 // ======================================================
-// GESTOR ÃGIL - TEORIA DA COMPUTAÃ‡ÃƒO
+// CARWEAR - TEORIA DA COMPUTAÇÃO
 // Testes automatizados
 // ======================================================
 
@@ -15,7 +15,7 @@ let aprovados = 0;
 let reprovados = 0;
 
 // ======================================================
-// FunÃ§Ã£o auxiliar para executar testes
+// Função auxiliar para executar testes
 // ======================================================
 
 function testar(nome, funcao) {
@@ -38,7 +38,7 @@ function testar(nome, funcao) {
 }
 
 // ======================================================
-// TESTES DE LÃ“GICA MATEMÃTICA
+// TESTES DE LÓGICA MATEMÁTICA
 // ======================================================
 
 function testarLogica() {
@@ -122,7 +122,7 @@ function testarLogica() {
 }
 
 // ======================================================
-// TESTES DE TEORIA DOS NÃšMEROS
+// TESTES DE TEORIA DOS NÚMEROS
 // ======================================================
 
 function testarTeoriaNumeros() {
@@ -356,14 +356,14 @@ function testarRSA() {
 }
 
 // ======================================================
-// TESTES DAS REGRAS DE NEGÃ“CIO
+// TESTES DAS REGRAS DE NEGÓCIO
 // ======================================================
 
 function testarRegrasNegocio() {
 
     console.log("\n--- REGRAS DE NEGOCIO ---");
 
-    // Dados simulados do Gestor Ãgil
+    // Dados simulados do CarWear
 
     const categorias = [
         "Filtros",
@@ -517,7 +517,7 @@ function testarRegrasNegocio() {
     });
 
     // ==================================================
-    // RN02 - ValidaÃ§Ã£o de vendas
+    // RN02 - Validação de vendas
     // ==================================================
 
     testar("RN02 - Venda valida", () => {
@@ -745,7 +745,7 @@ function testarRegrasNegocio() {
     });
 
     // ==================================================
-    // RN05 - AutenticaÃ§Ã£o e autorizaÃ§Ã£o
+    // RN05 - Autenticação e autorização
     // ==================================================
 
     testar("RN05 - Administrador autorizado", () => {
@@ -831,7 +831,7 @@ function testarRegrasNegocio() {
     });
 
     // ==================================================
-    // RN12 - ServiÃ§os sem baixa de estoque
+    // RN12 - Serviços sem baixa de estoque
     // ==================================================
 
     testar("RN12 - Servico sem movimentacao", () => {
@@ -889,7 +889,7 @@ function testarRegrasNegocio() {
 }
 
 // ======================================================
-// EXECUÃ‡ÃƒO DOS TESTES
+// EXECUÇÃO DOS TESTES
 // ======================================================
 
 function executarTestes() {

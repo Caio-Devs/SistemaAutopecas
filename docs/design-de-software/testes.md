@@ -8,9 +8,13 @@ As histórias estão em [requisitos.md](requisitos.md).
 
 | Código (`id_produto`) | Descrição | Tipo | Preço | Estoque inicial | Estoque mínimo |
 |---|---|---|---|---|---|
-| 1 | Filtro de óleo | FISICO | R$ 35,00 | 10 | 5 |
+| 1 (P001) | Filtro de óleo | FISICO | R$ 35,90 | 25 | 10 |
 
-Usuários: `admin` (perfil Administrador) e `operador` (perfil Operador).
+São os dados iniciais do `database/seed/01.seed.sql` (`npm run banco -- --recriar`).
+
+Usuários: `admin` / `admin123` (perfil Administrador) e `operador` / `operador123` (perfil Operador).
+
+Executados em 03/12/2026, no sistema rodando com MySQL 8 local, em sequência (cada teste parte do estado deixado pelo anterior).
 
 ---
 
@@ -22,18 +26,20 @@ Usuários: `admin` (perfil Administrador) e `operador` (perfil Operador).
 
 **Passos**
 1. Entrar como `operador`.
-2. Abrir a tela de venda e informar o código 1, quantidade 3.
+2. Abrir **Vendas → Nova venda** e informar o produto P001, quantidade 3.
 3. Confirmar a venda.
 
 **Resultado esperado**
-- Uma linha nova em `vendas` com `valor_total` = R$ 105,00 (3 × R$ 35,00) e uma linha em `item_venda` com `preco_unitario` = R$ 35,00.
-- O `estoque_atual` do produto 1 passa de 10 para 7.
+- Uma linha nova em `vendas` com `valor_total` = R$ 107,70 (3 × R$ 35,90) e uma linha em `item_venda` com `preco_unitario` = R$ 35,90.
+- O `estoque_atual` do produto 1 passa de 25 para 22.
 - Uma linha nova em `movimentacao_estoque` com tipo SAIDA, motivo VENDA e quantidade 3.
-- Nenhum alerta de reposição, porque 7 > 5.
+- Nenhum alerta de reposição, porque 22 > 10.
 
-**Resultado obtido:** _(preencher após executar)_
-**Situação:** ☐ Passou ☐ Falhou
-**Evidência:** _(print da tela)_
+**Resultado obtido:** mensagem "Venda #1 registrada: R$ 107,70 (Balcão)". No banco: `valor_total` = 107.70, estoque 22, movimentação SAIDA / VENDA de 3 unidades e nenhum alerta do produto 1.
+**Situação:** ☑ Passou ☐ Falhou
+**Evidência:**
+
+![CT01](evidencias/ct01.png)
 
 ---
 
@@ -45,17 +51,19 @@ Usuários: `admin` (perfil Administrador) e `operador` (perfil Operador).
 
 **Passos**
 1. Entrar como `operador`.
-2. Abrir a tela de venda e informar o código 1, quantidade 15 (o estoque é 10).
-3. Tentar confirmar a venda.
+2. Abrir **Vendas → Nova venda** e informar o produto P001, quantidade 30 (o estoque é 22).
+3. Tentar adicionar o item. Para conferir também o servidor, enviar o mesmo pedido direto para `POST /api/vendas`.
 
 **Resultado esperado**
 - O sistema mostra "Estoque insuficiente".
 - Nenhuma linha nova em `vendas`, `item_venda` ou `movimentacao_estoque`.
-- O `estoque_atual` do produto 1 continua 10.
+- O `estoque_atual` do produto 1 continua 22.
 
-**Resultado obtido:** _(preencher após executar)_
-**Situação:** ☐ Passou ☐ Falhou
-**Evidência:** _(print da tela)_
+**Resultado obtido:** a tela mostrou "Estoque insuficiente: há 22 unidade(s) de Filtro de óleo." e não adicionou o item. Pela API, o servidor respondeu 422 com "Estoque insuficiente: há 22 unidade(s) de Filtro de óleo e a venda pede 30." Nenhuma venda nova foi gravada e o estoque continuou 22.
+**Situação:** ☑ Passou ☐ Falhou
+**Evidência:**
+
+![CT02](evidencias/ct02.png)
 
 ---
 
@@ -66,20 +74,22 @@ Usuários: `admin` (perfil Administrador) e `operador` (perfil Operador).
 - **Regras:** RN07, RN09, RN10
 
 **Passos**
-1. Com o produto 1 em 10 unidades, entrar como `operador` e vender 6 unidades.
-2. Entrar como `admin` e abrir o painel.
+1. Com o produto 1 em 22 unidades, entrar como `operador` e vender 12 unidades.
+2. Entrar como `admin` e abrir **Alertas inteligentes**.
 
 **Resultado esperado**
-- O `estoque_atual` do produto 1 passa para 4.
+- O `estoque_atual` do produto 1 passa para 10.
 - Uma linha nova em `alertas` com tipo REPOSICAO e status ATIVO.
-- O painel mostra o alerta com:
-  - dados de entrada: "estoque_atual = 4, estoque_minimo = 5";
+- A tela de vendas avisa que o alerta foi gerado, e a tela de alertas mostra o produto com:
+  - dados de entrada: "estoque_atual = 10, estoque_minimo = 10";
   - regra: "estoque_atual ≤ estoque_minimo";
   - resultado: "repor Filtro de óleo".
 
-**Resultado obtido:** _(preencher após executar)_
-**Situação:** ☐ Passou ☐ Falhou
-**Evidência:** _(print da tela)_
+**Resultado obtido:** estoque 10. A tela de vendas mostrou "Filtro de óleo ficou com 10 unidade(s), no limite ou abaixo do mínimo (10). Alerta de reposição gerado." Em `alertas`: REPOSICAO, ATIVO, "estoque_atual = 10, estoque_minimo = 10", "estoque_atual <= estoque_minimo", "Repor Filtro de óleo". A tela de alertas lista o P001.
+**Situação:** ☑ Passou ☐ Falhou
+**Evidência:**
+
+![CT03](evidencias/ct03.png)
 
 ---
 
@@ -91,15 +101,18 @@ Usuários: `admin` (perfil Administrador) e `operador` (perfil Operador).
 
 **Passos**
 1. Entrar como `operador`.
-2. Tentar abrir o endereço do painel diretamente no navegador.
+2. Conferir que Dashboard, Despesas e Classificação ABC não aparecem no menu.
+3. Digitar no navegador os endereços da API do painel: `/api/abc` e `/api/despesas`.
 
 **Resultado esperado**
 - O sistema recusa o acesso com a mensagem "Acesso não permitido para este perfil".
 - Nenhum dado do painel é mostrado.
 
-**Resultado obtido:** _(preencher após executar)_
-**Situação:** ☐ Passou ☐ Falhou
-**Evidência:** _(print da tela)_
+**Resultado obtido:** os itens do painel não aparecem no menu do Operador, e os dois endereços responderam 403 com `{"erro":"Acesso não permitido para este perfil."}`.
+**Situação:** ☑ Passou ☐ Falhou
+**Evidência:**
+
+![CT04](evidencias/ct04.png)
 
 ---
 
@@ -107,7 +120,21 @@ Usuários: `admin` (perfil Administrador) e `operador` (perfil Operador).
 
 | Teste | Tipo | Histórias | Situação |
 |---|---|---|---|
-| CT01 | Sucesso | HU15, HU16 | _(preencher)_ |
-| CT02 | Rejeição por regra de negócio | HU14, HU16 | _(preencher)_ |
-| CT03 | Sucesso | HU33 | _(preencher)_ |
-| CT04 | Rejeição por regra de negócio | HU01, HU30 | _(preencher)_ |
+| CT01 | Sucesso | HU15, HU16 | Passou |
+| CT02 | Rejeição por regra de negócio | HU14, HU16 | Passou |
+| CT03 | Sucesso | HU33 | Passou |
+| CT04 | Rejeição por regra de negócio | HU01, HU30 | Passou |
+
+## Testes automatizados
+
+Além dos testes manuais acima, o projeto tem testes que rodam sozinhos:
+
+| Comando | O que testa | Resultado |
+|---|---|---|
+| `npm test` | Árvore AVL (inserção, rotações, busca, remoção, balanceamento), regras de estoque, agrupamento de itens da venda, Curva ABC, despesas anormais (RF24) e previsão de demanda (RF32) | 78 testes, todos passaram com o servidor ligado (`API_URL=http://localhost:3000 npm test`) em 04/12/2026. Sem o servidor, os 7 testes da API são pulados e os outros 71 passam |
+| `npm run medir` | Tempo e número de comparações da busca na árvore AVL com muitos produtos | Busca em O(log n) |
+| `node src/teoria-computacao/testes.js` | Lógica, teoria dos números e RSA (Teoria da Computação) | 68 aprovados, 0 reprovados |
+
+## Testes do banco (BD II)
+
+O roteiro `database/bd2/08_demonstracao.sql` testa no MySQL local a procedure de venda (COMMIT e ROLLBACK), os triggers de alerta e de auditoria, os CHECK e a anonimização. Todos se comportaram como esperado em 03/12/2026.

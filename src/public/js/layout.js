@@ -8,6 +8,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     try { usuario=await window.CarWear.api.get("/api/auth/me"); } catch(e) { location.replace("/login.html"); return; }
     if(usuario.temporaria){location.replace("/trocar-senha.html");return;}
     window.CarWear.usuario=usuario;
+    if(!usuario.aceiteLgpd) mostrarAvisoLgpd();
     const admin=usuario.perfil==="administrador";
     const mapa={produtos:"consultar_produtos",estoque:"consultar_estoque",vendas:"registrar_venda",clientes:"consultar_clientes",fornecedores:"consultar_fornecedores",categorias:"consultar_categorias",relatorios:"consultar_vendas_proprias",alertas:"consultar_alertas"};
     const permitidas=new Set(Object.keys(mapa).filter(p=>!Array.isArray(usuario.permissoes)||usuario.permissoes.includes(mapa[p])));
@@ -553,3 +554,38 @@ document.addEventListener("DOMContentLoaded", async () => {
     console.log("CarWear - Interface modular carregada.");
 
 });
+
+// RF10: aviso de privacidade (LGPD) no primeiro acesso. Só fecha com o aceite ou saindo do sistema.
+function mostrarAvisoLgpd() {
+    document.body.insertAdjacentHTML("beforeend", `
+<div class="modal fade" id="modalLgpd" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="tituloLgpd" aria-modal="true" role="dialog">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title" id="tituloLgpd"><i class="bi bi-shield-lock me-2"></i>Aviso de privacidade (LGPD)</h5></div>
+    <div class="modal-body">
+      <p>Antes de usar o CarWear, leia como o sistema trata os dados pessoais:</p>
+      <ul>
+        <li><strong>Finalidade:</strong> os dados servem só para a gestão de clientes, fornecedores, funcionários e vendas da loja.</li>
+        <li><strong>Mínimo necessário:</strong> dos clientes, o sistema guarda só nome e telefone.</li>
+        <li><strong>Acesso:</strong> cada usuário vê apenas o que o perfil dele permite (Administrador ou Operador).</li>
+        <li><strong>Segurança:</strong> senhas com hash (bcrypt), sessão protegida e conexão criptografada com o banco.</li>
+        <li><strong>Direitos do titular:</strong> a pedido do cliente, o Administrador pode anonimizar os dados dele.</li>
+        <li><strong>Seu compromisso:</strong> usar os dados só para o trabalho e não copiá-los para fora do sistema.</li>
+      </ul>
+      <p class="small text-secondary mb-0">A data do seu aceite fica registrada. A política completa está em Configurações.</p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline-secondary" id="lgpdSair">Sair</button>
+      <button type="button" class="btn btn-primary" id="lgpdAceitar">Li e aceito</button>
+    </div>
+  </div></div>
+</div>`);
+    const elemento = document.getElementById("modalLgpd");
+    const modal = new bootstrap.Modal(elemento);
+    document.getElementById("lgpdSair").onclick = () => document.querySelector(".logout").click();
+    document.getElementById("lgpdAceitar").onclick = async (e) => {
+        e.target.disabled = true;
+        try { await window.CarWear.api.post("/api/auth/aceite-lgpd", {}); window.CarWear.usuario.aceiteLgpd = true; modal.hide(); }
+        catch (erro) { alert(erro.message); e.target.disabled = false; }
+    };
+    modal.show();
+}

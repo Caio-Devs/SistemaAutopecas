@@ -88,7 +88,7 @@ Os perfis ficam na tabela `perfis` e são verificados no servidor em todas as ro
 | RF20 | Consultar o histórico de vendas com itens e total | Essencial |
 | RF22 | Registrar despesa com categoria, valor, data e descrição | Essencial |
 | RF23 | Editar e consultar despesas | Essencial |
-| RF24 | Alertar despesas acima da média histórica ou de um limite configurado | Desejável |
+| RF24 | Alertar despesas mais de 50% acima da média histórica da categoria | Desejável |
 | RF25 | Mostrar faturamento por período | Essencial |
 | RF26 | Mostrar despesas por período | Essencial |
 | RF27 | Listar produtos mais vendidos | Essencial |
@@ -103,7 +103,7 @@ Os perfis ficam na tabela `perfis` e são verificados no servidor em todas as ro
 | RF37 | Consultas com filtros por período, categoria, produto e cliente | Essencial |
 | RF38 | Relatório de vendas por período e por produto | Essencial |
 | RF39 | Relatório de estoque crítico com curva ABC | Essencial |
-| RF40 | Exportar relatórios em CSV ou PDF | Desejável |
+| RF40 | Exportar relatórios em CSV | Desejável |
 | RF41 | Carregar os produtos do banco em uma árvore AVL antes de usá-los | Essencial |
 
 ## 6. Requisitos não funcionais (principais)
@@ -214,7 +214,7 @@ Como operador, quero registrar a saída de mercadorias para manter a quantidade 
 Como administrador, quero realizar ajustes na quantidade de produtos para corrigir possíveis divergências.
 - **Critérios de aceitação:**
   - Só o Administrador consegue fazer ajustes.
-  - O usuário informa a quantidade correta, e o sistema grava a diferença como movimentação de motivo AJUSTE (ENTRADA se aumentou, SAIDA se diminuiu).
+  - O usuário escolhe entrada (se sobrou) ou saída (se faltou) com motivo AJUSTE e informa a diferença encontrada na contagem.
   - A quantidade ajustada não pode ser negativa.
 - **Regras e requisitos:** RN03, RN05 · RF12
 
@@ -371,7 +371,7 @@ Como administrador, quero cadastrar e gerenciar funcionários para controlar o a
 Como administrador, quero definir os perfis de administrador e operador para organizar as permissões de cada funcionário.
 - **Critérios de aceitação:**
   - Cada funcionário tem um único perfil: Administrador ou Operador.
-  - A mudança de perfil vale a partir do próximo login.
+  - O perfil é escolhido ao criar o usuário. Quando o Administrador muda as permissões ou desativa um operador, as sessões abertas dele são encerradas na hora.
 - **Regras e requisitos:** RN05 · RF02
 
 #### HU30 – Restringir o acesso
@@ -386,7 +386,7 @@ Como administrador, quero restringir o acesso a determinadas funcionalidades par
 #### HU31 – Relatório de produtos em estoque
 Como administrador, quero gerar relatórios de produtos em estoque para acompanhar a disponibilidade de mercadorias.
 - **Critérios de aceitação:**
-  - O relatório mostra código, descrição, categoria, quantidade, estoque mínimo e situação ("OK" ou "Repor").
+  - O relatório mostra código, descrição, categoria, quantidade, estoque mínimo e situação ("Normal", "Crítico" ou "Sem estoque").
   - Os produtos vêm ordenados por código (percurso em ordem da árvore AVL).
 - **Regras e requisitos:** RN09 · RF39, RF41
 
@@ -419,14 +419,15 @@ Como administrador, quero visualizar a classificação ABC dos produtos para ide
 #### HU35 – Previsão de demanda
 Como administrador, quero consultar a previsão de demanda baseada na média das vendas anteriores para planejar a reposição de produtos.
 - **Critérios de aceitação:**
-  - A previsão é a média das quantidades vendidas por mês nos últimos 3 meses (média móvel).
-  - A tela mostra os meses usados, a fórmula e o resultado.
+  - A previsão para os próximos 30 dias é a média das quantidades vendidas nos 3 últimos períodos de 30 dias (média móvel).
+  - A tela (Alertas inteligentes) mostra as vendas de cada período, a fórmula, a previsão, quantos dias o estoque dura e quanto comprar.
   - Produto com menos de 3 meses de vendas mostra "Dados insuficientes para previsão".
 - **Regras e requisitos:** RN10 · RF32, RF34
 
 #### HU36 – Alerta de despesas anormais
-Como administrador, quero receber alertas sobre despesas anormais que ultrapassem limites configurados ou a média histórica para identificar possíveis gastos elevados.
+Como administrador, quero receber alertas sobre despesas anormais que ultrapassem a média histórica para identificar possíveis gastos elevados.
 - **Critérios de aceitação:**
-  - O alerta aparece no painel quando uma despesa passa do limite configurado para a categoria ou fica 50% acima da média dos últimos 3 meses dessa categoria.
-  - O alerta mostra o valor da despesa, a média ou o limite usado e a regra aplicada.
+  - O alerta aparece na tela de Alertas inteligentes, só para o Administrador, quando uma despesa fica mais de 50% acima da média das despesas da mesma categoria nos 3 meses anteriores.
+  - Só há alerta quando a categoria tem pelo menos 3 despesas nesse período.
+  - O alerta mostra o valor da despesa, a média usada e a regra aplicada.
 - **Regras e requisitos:** RN10 · RF24, RF34
