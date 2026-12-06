@@ -131,10 +131,45 @@ Além dos testes manuais acima, o projeto tem testes que rodam sozinhos:
 
 | Comando | O que testa | Resultado |
 |---|---|---|
-| `npm test` | Árvore AVL (inserção, rotações, busca, remoção, balanceamento), regras de estoque, agrupamento de itens da venda, Curva ABC, despesas anormais (RF24) e previsão de demanda (RF32) | 78 testes, todos passaram com o servidor ligado (`API_URL=http://localhost:3000 npm test`) em 04/12/2026. Sem o servidor, os 7 testes da API são pulados e os outros 71 passam |
+| `npm test` | Árvore AVL (inserção, rotações, busca, remoção, balanceamento), regras de estoque, agrupamento de itens da venda, Curva ABC, despesas anormais (RF24), previsão de demanda (RF32), primeiro acesso e, com o servidor ligado, a integração da API com o banco (estoque, concorrência, árvore e totais de vendas) | 85 testes, todos passaram com o servidor ligado (`API_URL=http://localhost:3000 npm test`) em 06/12/2026. Sem o servidor, os 8 testes da API são pulados e os outros 77 passam |
 | `npm run medir` | Tempo e número de comparações da busca na árvore AVL com muitos produtos | Busca em O(log n) |
-| `node src/teoria-computacao/testes.js` | Lógica, teoria dos números e RSA (Teoria da Computação) | 68 aprovados, 0 reprovados |
+| `node src/teoria-computacao/testes.js` | Lógica, teoria dos números e RSA (Teoria da Computação) | 77 aprovados, 0 reprovados |
 
 ## Testes do banco (BD II)
 
-O roteiro `database/bd2/08_demonstracao.sql` testa no MySQL local a procedure de venda (COMMIT e ROLLBACK), os triggers de alerta e de auditoria, os CHECK e a anonimização. Todos se comportaram como esperado em 03/12/2026.
+O roteiro `database/bd2/08_demonstracao.sql` testa no MySQL local a procedure de venda (COMMIT e ROLLBACK), os triggers de alerta e de auditoria, os CHECK, a function e a view do estoque crítico (`database/rotinas`) e a anonimização. Todos se comportaram como esperado em 06/12/2026. Os únicos erros do roteiro são os 4 provocados de propósito: venda maior que o estoque, venda sem itens, despesa negativa e estoque negativo.
+
+## Backup e restauração (RNF15)
+
+Executado em 06/12/2026 no MySQL 8 local, com o procedimento de `database/bd2/07_backup_e_restauracao.md`, num banco com 1.000 produtos e 10.000 vendas e com todas as rotinas de BD II instaladas:
+
+| Passo | Resultado |
+| --- | --- |
+| Backup (`mysqldump --single-transaction --routines --triggers`) | Arquivo de 758 KB em 0,3 s |
+| Apagar o banco (`DROP DATABASE autopecas`) | Banco removido |
+| Restaurar (`mysql < backup.sql`) | Concluído em 0,5 s |
+| Conferência | 10.000 vendas, 1.000 produtos, total R$ 1.095.176,50, 7 functions e procedures, 3 triggers e 5 views, iguais a antes do backup |
+| Uso depois de restaurar | A procedure `sp_registrar_venda` registrou uma venda e a view `vw_estoque_critico` respondeu normalmente |
+
+O tempo de recuperação ficou muito abaixo do RTO de 4 horas.
+
+## Desempenho (RNF09 e RNF10)
+
+Medido em 06/12/2026, no sistema rodando com MySQL 8 local, com **1.000 produtos e 10.000 vendas** distribuídas em um ano. Cada consulta foi chamada 5 vezes.
+
+| Tela ou consulta | Tempo médio | Pior tempo |
+| --- | --- | --- |
+| Dashboard completo, no navegador (5 consultas) | 0,15 s | — |
+| Resumo de vendas do painel (`/api/vendas/resumo`) | 4 ms | 5 ms |
+| Estoque (`/api/estoque`) | 5 ms | 12 ms |
+| Produtos (`/api/produtos`, pela árvore AVL) | 3 ms | 3 ms |
+| Curva ABC de um ano (`/api/abc`) | 36 ms | 42 ms |
+| Totais de vendas por dia de um ano (`/api/vendas/por-dia`) | 11 ms | 12 ms |
+| Lista de vendas de um ano (`/api/vendas`, 2.000 mais recentes) | 44 ms | 52 ms |
+| Previsão de demanda (`/api/previsao`) | 19 ms | 23 ms |
+| Relatório de vendas de um ano, no navegador | 0,9 s | — |
+| Relatório financeiro de um ano, no navegador | 0,4 s | — |
+
+Todas as telas ficaram abaixo dos limites de 2 s (RNF09) e 3 s para o painel (RNF10). A árvore AVL com 1.000 produtos foi montada em 28 ms, com altura 10 (máxima teórica 14). No site publicado, a resposta inclui também o tempo de rede entre o Render e o TiDB Cloud.
+
+Nesse mesmo teste foi confirmada a correção dos totais de vendas: o relatório de vendas e o financeiro passaram a somar no banco e mostraram R$ 1.095.176,50 para as 10.000 vendas, igual à soma direta no MySQL. Antes, eles somavam só a lista exibida, limitada às 2.000 vendas mais recentes, e mostrariam R$ 229.329,10.

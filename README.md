@@ -93,7 +93,7 @@ O TiDB Cloud não aceita stored procedures, functions nem triggers. Por isso, os
 | `npm start` | Inicia o servidor |
 | `npm run dev` | Inicia e reinicia sozinho quando um arquivo muda |
 | `npm run banco` | Cria o banco, as tabelas e os dados iniciais usando o `.env` (`-- --recriar` apaga e cria de novo) |
-| `npm test` | Roda os 78 testes (rodar **antes de cada commit**). Com o servidor ligado, `API_URL=http://localhost:3000 npm test` roda também os 7 testes da API |
+| `npm test` | Roda os 85 testes (rodar **antes de cada commit**). Sem o servidor, 77 rodam e os 8 da API ficam pulados; com o servidor ligado, `API_URL=http://localhost:3000 npm test` roda todos |
 | `npm run medir` | Mede o desempenho da árvore AVL com 1.000 produtos |
 | `node src/teoria-computacao/testes.js` | Testes de Teoria da Computação (lógica, teoria dos números e RSA) |
 
@@ -106,7 +106,7 @@ Todas as rotas começam com `/api`, respondem em JSON e, menos `/saude` e o logi
 | Autenticação | `POST /auth/login`, `GET /auth/me`, `POST /auth/aceite-lgpd`, `POST /auth/senha`, `POST /auth/logout` |
 | Produtos | `GET /produtos`, `GET /produtos/resumo`, `GET /produtos/:id`, `POST /produtos`, `PUT /produtos/:id`, `PATCH /produtos/:id/inativar` |
 | Estoque | `GET /estoque`, `GET /estoque/resumo`, `GET /estoque/movimentacoes` (filtros `inicio`, `fim`, `tipo`, `produto`, `fornecedor`), `POST /estoque/entradas`, `POST /estoque/saidas` |
-| Vendas | `GET /vendas`, `GET /vendas/resumo`, `GET /vendas/minhas`, `GET /vendas/:id`, `POST /vendas` |
+| Vendas | `GET /vendas` (lista das 2.000 mais recentes), `GET /vendas/por-dia` (totais por dia, somados no banco), `GET /vendas/resumo`, `GET /vendas/minhas`, `GET /vendas/:id`, `POST /vendas` |
 | Curva ABC | `GET /abc` |
 | Clientes | `GET /clientes`, `GET /clientes/resumo`, `GET /clientes/:id`, `GET /clientes/:id/historico`, `POST /clientes`, `PUT /clientes/:id`, `PATCH /clientes/:id/inativar`, `/reativar`, `/anonimizar` |
 | Fornecedores | `GET /fornecedores`, `GET /fornecedores/gerenciamento`, `GET /fornecedores/:id`, `POST /fornecedores`, `PUT /fornecedores/:id`, `PATCH /fornecedores/:id/inativar`, `/reativar` |

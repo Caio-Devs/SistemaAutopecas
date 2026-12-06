@@ -73,8 +73,12 @@ async function anonimizar(id) {
 /** Histórico de compras com o total gasto (HU20). */
 async function historico(id) {
     const cliente = await buscar(id);
-    const vendas = await vendaModel.listar({ idCliente: cliente.idCliente, limite: 500 });
-    const totalGasto = vendas.reduce((soma, v) => soma + Math.round(v.valorTotal * 100), 0) / 100;
+    // A lista mostra as 500 compras mais recentes; o total gasto é somado no banco, sem limite.
+    const [vendas, dias] = await Promise.all([
+        vendaModel.listar({ idCliente: cliente.idCliente, limite: 500 }),
+        vendaModel.porDia({ idCliente: cliente.idCliente })
+    ]);
+    const totalGasto = dias.reduce((soma, d) => soma + Math.round(d.faturamento * 100), 0) / 100;
     return { cliente: paraTela(cliente), vendas, totalGasto };
 }
 

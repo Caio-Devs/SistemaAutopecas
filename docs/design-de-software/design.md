@@ -48,6 +48,7 @@ SistemaAutopecas/
 ├── database/
 │   ├── schema/            01.schema.sql
 │   ├── seed/              dados iniciais
+│   ├── rotinas/           function e view do estoque crítico (MySQL local)
 │   └── bd2/               views, procedures, functions, triggers e permissões (MySQL local)
 ├── tests/                 testes
 └── docs/                  documentação
@@ -74,7 +75,7 @@ SistemaAutopecas/
 | D15 | Permissão verificada **no servidor** (middleware) | Esconder o botão não basta; o middleware recusa o pedido do Operador para rotas de Administrador (RNF02). |
 | D16 | Consultas **parametrizadas** (`?` no SQL) | Impede injeção de SQL (RNF03). |
 | D17 | "Inteligência" por **regras explícitas** | Cada alerta guarda e mostra os dados de entrada, a regra e o resultado (colunas da tabela `alertas`), então o usuário entende por que ele apareceu (RN10). Não usamos IA generativa. |
-| D18 | Site com **TiDB Cloud**; recursos de BD II no **MySQL local** | O TiDB é compatível com MySQL e tem plano gratuito, mas não aceita stored procedures, functions nem triggers. O mesmo código roda nos dois bancos (só muda o `.env`), então as rotinas de BD II ficam em `database/bd2/` e são demonstradas no MySQL local com o Workbench. |
+| D18 | Site com **TiDB Cloud**; recursos de BD II no **MySQL local** | O TiDB é compatível com MySQL e tem plano gratuito, mas não aceita stored procedures, functions nem triggers. O mesmo código roda nos dois bancos (só muda o `.env`), então as rotinas de BD II ficam em `database/rotinas/` e `database/bd2/` e são demonstradas no MySQL local com o Workbench. |
 | D19 | Regras importantes **no código e no banco** | A venda e os alertas são garantidos pelo servidor (que funciona no TiDB) e, no MySQL local, também por procedure e trigger. Os dois usam o mesmo texto e não duplicam alertas. |
 
 ## 3. Diagramas UML

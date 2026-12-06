@@ -21,16 +21,20 @@ async function inserirItem(conexao, item) {
     );
 }
 
-/** Histórico de vendas com filtros opcionais (período, cliente, operador). */
-// shortcut: no máximo 2000 vendas por consulta (relatórios somam a lista); acima disso, somar no SQL.
-async function listar({ inicio, fim, idCliente, idUsuario, limite = 2000 }) {
+/** WHERE dos filtros de período, cliente e operador (usado pela lista e pelos totais). */
+function filtrar({ inicio, fim, idCliente, idUsuario }) {
     const condicoes = [];
     const valores = [];
     if (inicio) { condicoes.push("v.data_venda >= ?"); valores.push(`${inicio} 00:00:00`); }
     if (fim) { condicoes.push("v.data_venda <= ?"); valores.push(`${fim} 23:59:59`); }
     if (idCliente) { condicoes.push("v.id_cliente = ?"); valores.push(idCliente); }
     if (idUsuario) { condicoes.push("v.id_usuario = ?"); valores.push(idUsuario); }
-    const onde = condicoes.length ? `WHERE ${condicoes.join(" AND ")}` : "";
+    return { onde: condicoes.length ? `WHERE ${condicoes.join(" AND ")}` : "", valores };
+}
+
+/** Histórico de vendas, das mais novas para as mais antigas. A lista é só para exibir: os totais vêm de porDia. */
+async function listar({ limite = 2000, ...filtros }) {
+    const { onde, valores } = filtrar(filtros);
 
     const [linhas] = await pool.query(
         `SELECT v.id_venda AS idVenda, v.data_venda AS dataVenda, v.valor_total AS valorTotal,
@@ -45,6 +49,20 @@ async function listar({ inicio, fim, idCliente, idUsuario, limite = 2000 }) {
         [...valores, limite]
     );
     return linhas;
+}
+
+/** Quantidade e faturamento por dia, somados no banco (sem limite de linhas). Dia no fuso do banco, o mesmo dos filtros. */
+async function porDia(filtros) {
+    const { onde, valores } = filtrar(filtros);
+    const [linhas] = await pool.query(
+        `SELECT DATE_FORMAT(v.data_venda, '%Y-%m-%d') AS dia, COUNT(*) AS vendas, SUM(v.valor_total) AS faturamento
+           FROM vendas v
+           ${onde}
+          GROUP BY dia
+          ORDER BY dia`,
+        valores
+    );
+    return linhas.map((l) => ({ dia: l.dia, vendas: Number(l.vendas), faturamento: Number(l.faturamento) }));
 }
 
 async function buscarPorId(idVenda) {
@@ -130,4 +148,4 @@ async function diasDesdePrimeiraVenda() {
     return linhas;
 }
 
-module.exports = { quantidadesUltimos90Dias, diasDesdePrimeiraVenda, inserir, inserirItem, listar, buscarPorId, itens, totaisDesde, totaisPorProduto };
+module.exports = { porDia, quantidadesUltimos90Dias, diasDesdePrimeiraVenda, inserir, inserirItem, listar, buscarPorId, itens, totaisDesde, totaisPorProduto };

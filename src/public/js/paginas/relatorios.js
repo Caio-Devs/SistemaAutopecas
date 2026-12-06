@@ -28,10 +28,14 @@ window.CarWear.paginas.relatorios = {
         // Cada relatório devolve { titulo, resumo, colunas, linhas } (linhas já em texto).
         const RELATORIOS = {
             async vendas(f) {
-                const vendas = await C.api.get("/api/vendas" + C.parametros({ inicio: f.inicio, fim: f.fim, funcionario: f.funcionario }));
+                const filtros = C.parametros({ inicio: f.inicio, fim: f.fim, funcionario: f.funcionario });
+                // Os totais vêm do banco (sem limite); a lista mostra até as 2.000 vendas mais recentes.
+                const [vendas, dias] = await Promise.all([C.api.get("/api/vendas" + filtros), C.api.get("/api/vendas/por-dia" + filtros)]);
+                const quantidade = dias.reduce((s, d) => s + d.vendas, 0);
                 return {
                     titulo: "Vendas por período",
-                    resumo: `${vendas.length} venda(s) · total ${C.moeda(somaCentavos(vendas, "valorTotal"))}`,
+                    resumo: `${C.numero(quantidade)} venda(s) · total ${C.moeda(somaCentavos(dias, "faturamento"))}` +
+                        (vendas.length < quantidade ? ` · a tabela mostra as ${C.numero(vendas.length)} mais recentes` : ""),
                     colunas: ["Venda", "Data", "Cliente", "Funcionário", "Itens", "Total"],
                     linhas: vendas.map((v) => [`#${v.idVenda}`, C.dataHora(v.dataVenda), v.cliente, v.operador, C.numero(v.itens), C.moeda(v.valorTotal)])
                 };
@@ -73,8 +77,8 @@ window.CarWear.paginas.relatorios = {
                 };
             },
             async financeiro(f) {
-                const [vendas, despesas] = await Promise.all([
-                    C.api.get("/api/vendas" + C.parametros({ inicio: f.inicio, fim: f.fim })),
+                const [vendasPorDia, despesas] = await Promise.all([
+                    C.api.get("/api/vendas/por-dia" + C.parametros({ inicio: f.inicio, fim: f.fim })),
                     C.api.get("/api/despesas" + C.parametros({ inicio: f.inicio, fim: f.fim }))
                 ]);
                 // Soma por dia, em centavos: [faturamento, despesas]
@@ -84,10 +88,7 @@ window.CarWear.paginas.relatorios = {
                     linha[i] += Math.round(Number(valor) * 100);
                     dias.set(dia, linha);
                 };
-                for (const v of vendas) {
-                    const d = new Date(v.dataVenda);
-                    somar(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`, 0, v.valorTotal);
-                }
+                for (const v of vendasPorDia) somar(v.dia, 0, v.faturamento);
                 for (const d of despesas) somar(d.data, 1, d.valor);
                 const ordenados = [...dias].sort((a, b) => a[0].localeCompare(b[0]));
                 const faturamento = ordenados.reduce((s, [, l]) => s + l[0], 0) / 100;

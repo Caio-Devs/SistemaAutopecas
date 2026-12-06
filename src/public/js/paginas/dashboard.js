@@ -22,7 +22,7 @@ window.CarWear.paginas.dashboard = {
                 C.api.get("/api/despesas" + C.parametros({ inicio: inicioMes, fim: C.hoje() })),
                 C.api.get("/api/estoque"),
                 C.api.get("/api/abc" + C.parametros({ inicio: inicioMes, fim: C.hoje() })),
-                C.api.get("/api/vendas" + C.parametros({ inicio: iso(seteDias), fim: C.hoje() }))
+                C.api.get("/api/vendas/por-dia" + C.parametros({ inicio: iso(seteDias), fim: C.hoje() }))
             ]);
             if (!raiz.isConnected) return;
 
@@ -39,8 +39,7 @@ window.CarWear.paginas.dashboard = {
             const dias = Array.from({ length: 7 }, (_, i) => new Date(seteDias.getFullYear(), seteDias.getMonth(), seteDias.getDate() + i));
             const porDia = new Map(dias.map((d) => [iso(d), 0]));
             for (const v of vendas7) {
-                const dia = iso(new Date(v.dataVenda));
-                if (porDia.has(dia)) porDia.set(dia, porDia.get(dia) + Math.round(v.valorTotal * 100));
+                if (porDia.has(v.dia)) porDia.set(v.dia, Math.round(v.faturamento * 100));
             }
             const vendasChart = window.Chart && Chart.getChart($("salesChart"));
             if (vendasChart) {

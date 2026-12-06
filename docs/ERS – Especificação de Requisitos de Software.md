@@ -7,6 +7,7 @@
 | 1.0 | 25/11/2026 | Octávio Freire | Versão inicial do documento |
 | 1.1 | 03/12/2026 | Equipe CarWear | Preenchimento completo a partir dos requisitos do projeto e do sistema implementado; situação de cada requisito |
 | 1.2 | 04/12/2026 | Equipe CarWear | RF24 (despesas anormais) e RF32 (previsão de demanda) implementados |
+| 1.3 | 06/12/2026 | Equipe CarWear | RNF09 e RNF10 medidos com 1.000 produtos e 10.000 vendas; backup e restauração testados (RNF15) |
 
 ## 1. Introdução
 
@@ -202,12 +203,12 @@ Os IDs RF21 e RF36 foram removidos em versões anteriores e não são reaproveit
 | RNF05 | Segurança | As mensagens de erro não devem mostrar detalhes internos (SQL, nomes de tabela). | Forçar um erro e ver a resposta ("Erro interno no servidor") | Atendido |
 | RNF06 | Privacidade (LGPD) | O sistema deve coletar dos clientes só nome e telefone. | Inspeção da tabela `clientes` | Atendido |
 | RNF07 | Privacidade (LGPD) | Dados pessoais de clientes devem ser acessíveis só a perfis autorizados. | Testes de autorização | Atendido |
-| RNF09 | Desempenho | As telas principais devem responder em até 2 s com 1.000 produtos e 10.000 vendas. | `npm run medir` e teste com massa de dados | Atendido para produtos (busca AVL); vendas não medido |
-| RNF10 | Desempenho | O painel deve responder em até 3 s com o mesmo volume. | Teste com massa de dados | Não medido |
+| RNF09 | Desempenho | As telas principais devem responder em até 2 s com 1.000 produtos e 10.000 vendas. | `npm run medir` e teste com massa de dados | Atendido: telas e relatórios entre 3 ms e 0,9 s (testes.md, seção Desempenho) |
+| RNF10 | Desempenho | O painel deve responder em até 3 s com o mesmo volume. | Teste com massa de dados | Atendido: painel completo em 0,15 s (testes.md, seção Desempenho) |
 | RNF11 | Usabilidade | Uma venda deve ser registrada em até 5 interações principais. | Contagem no fluxo: abrir, produto, quantidade, adicionar, confirmar | Atendido |
 | RNF12 | Usabilidade | As mensagens de validação devem dizer o que corrigir. | CT02 | Atendido |
 | RNF14 | Confiabilidade | Venda e baixa do estoque devem seguir as propriedades ACID. | CT02: nada é gravado quando a venda falha | Atendido |
-| RNF15 | Backup | Backup diário (RPO 24 h) e recuperação em até 4 h (RTO), testada. | Procedimento em `database/bd2/07_backup_e_restauracao.md` | Atendido no MySQL local; TiDB faz backup automático |
+| RNF15 | Backup | Backup diário (RPO 24 h) e recuperação em até 4 h (RTO), testada. | Procedimento em `database/bd2/07_backup_e_restauracao.md` | Atendido: backup e restauração testados no MySQL local em 06/12/2026 (restauração em 0,5 s); o TiDB faz backup automático |
 | RNF16 | Integridade | PK, FK, NOT NULL e CHECK no banco. | `database/bd2/01_restricoes_e_indices.sql` | Atendido no MySQL local |
 | RNF18 | Manutenibilidade | Código em camadas (MVC com serviços) e versionado no Git. | Estrutura do repositório | Atendido |
 | RNF19 | Documentação | Documentação no repositório, com `README.md`. | Pasta `docs/` e README | Atendido |
@@ -292,6 +293,7 @@ Os casos de teste estão em `docs/design-de-software/testes.md`, executados em 0
 | RF24, RF32 | Funcionalidades inteligentes desejáveis | UC16 | `npm test` (`tests/inteligencia.test.js`) | Passou |
 | RF10 | LGPD | UC19 | Teste no navegador (aviso, aceite e recarga) | Passou |
 | RNF15, RNF16 | Banco de Dados II | – | `database/bd2/08_demonstracao.sql` | Passou |
+| RNF09, RNF10 | Desempenho | – | Medição com 1.000 produtos e 10.000 vendas (testes.md) | Passou |
 
 ### Critérios de aceitação
 

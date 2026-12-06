@@ -6,6 +6,10 @@ async function listar(req, res) {
     res.json(await vendaService.listar(req.query, req.usuario));
 }
 
+async function porDia(req, res) {
+    res.json(await vendaService.porDia(req.query, req.usuario));
+}
+
 async function resumo(req, res) {
     res.json(await vendaService.resumo(req.usuario));
 }
@@ -22,4 +26,4 @@ async function abc(req, res) {
     res.json(await abcService.calcular(req.query));
 }
 
-module.exports = { listar, resumo, obter, registrar, abc };
+module.exports = { porDia, listar, resumo, obter, registrar, abc };

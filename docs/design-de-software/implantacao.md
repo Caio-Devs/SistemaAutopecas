@@ -82,7 +82,7 @@ No primeiro acesso de cada usuário aparece o aviso de privacidade (LGPD), que p
 
 ### 3.5 Recursos de BD II
 
-Seguir o [`database/bd2/LEIA-ME.md`](../../database/bd2/LEIA-ME.md): rodar os scripts `01` a `06` no Workbench e usar o `08_demonstracao.sql` na apresentação.
+Seguir o [`database/bd2/LEIA-ME.md`](../../database/bd2/LEIA-ME.md): no Workbench, rodar primeiro os 2 arquivos de `database/rotinas`, depois os scripts `01` a `06` de `database/bd2`, e usar o `08_demonstracao.sql` na apresentação. O backup e a restauração estão em `07_backup_e_restauracao.md`.
 
 ## 4. Publicar online (Render + TiDB Cloud)
 

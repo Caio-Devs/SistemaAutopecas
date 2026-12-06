@@ -64,6 +64,7 @@ router.post("/estoque/saidas", exigir("movimentar_estoque"), tratar(estoqueContr
 // Vendas (o Operador só vê as próprias; isso é conferido no service)
 router.get("/vendas", exigir("registrar_venda"), tratar(vendaController.listar));
 router.get("/vendas/resumo", exigir("registrar_venda"), tratar(vendaController.resumo));
+router.get("/vendas/por-dia", exigir("registrar_venda"), tratar(vendaController.porDia));
 router.get("/vendas/:id", exigir("registrar_venda"), tratar(vendaController.obter));
 router.post("/vendas", exigir("registrar_venda"), tratar(vendaController.registrar));
 

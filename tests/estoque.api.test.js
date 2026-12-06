@@ -108,3 +108,21 @@ test("a árvore continua balanceada depois das operações", { skip: pular }, as
     assert.equal(dados.balanceadaEOrdenada, true);
     assert.ok(dados.altura <= dados.alturaMaximaTeorica);
 });
+
+test("totais por dia somam todas as vendas do período, sem o limite da lista", { skip: pular }, async () => {
+    const produto = await novoProduto(5, 0);
+    const venda = await chamar("POST", "/api/vendas", { itens: [{ idProduto: produto.idProduto, quantidade: 2 }] });
+    assert.equal(venda.status, 201);
+
+    const hoje = new Date().toISOString().slice(0, 10);
+    const lista = (await chamar("GET", `/api/vendas?inicio=${hoje}&fim=${hoje}`)).dados;
+    const dias = (await chamar("GET", `/api/vendas/por-dia?inicio=${hoje}&fim=${hoje}`)).dados;
+    const quantidade = dias.reduce((s, d) => s + d.vendas, 0);
+    const total = Math.round(dias.reduce((s, d) => s + d.faturamento, 0) * 100);
+    // a lista vai até 2.000 vendas; abaixo disso, ela e a soma do banco têm de bater
+    if (lista.length < 2000) {
+        assert.equal(quantidade, lista.length);
+        assert.equal(total, lista.reduce((s, v) => s + Math.round(v.valorTotal * 100), 0));
+    }
+    assert.ok(quantidade >= 1);
+});

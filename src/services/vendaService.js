@@ -131,20 +131,29 @@ async function registrar(dados, usuario) {
 // Consultas
 // ---------------------------------------------------------------------
 
-/** Histórico. O Operador só vê as próprias vendas. */
-async function listar({ inicio, fim, cliente, funcionario } = {}, usuario) {
+/** Filtros da consulta. O Administrador pode filtrar por funcionário; o Operador só vê as próprias vendas. */
+function filtros({ inicio, fim, cliente, funcionario } = {}, usuario) {
     const idCliente = Number(cliente);
     const idFuncionario = Number(funcionario);
-    const vendas = await vendaModel.listar({
+    return {
         inicio: dataValida(inicio) ? inicio : null,
         fim: dataValida(fim) ? fim : null,
         idCliente: Number.isInteger(idCliente) && idCliente > 0 ? idCliente : null,
-        // O Administrador pode filtrar por funcionário; o Operador só vê as próprias.
         idUsuario: admin(usuario)
             ? (Number.isInteger(idFuncionario) && idFuncionario > 0 ? idFuncionario : null)
             : usuario.idUsuario
-    });
+    };
+}
+
+/** Histórico (até 2.000 vendas, as mais recentes). */
+async function listar(consulta, usuario) {
+    const vendas = await vendaModel.listar(filtros(consulta, usuario));
     return vendas.map((v) => ({ ...v, cliente: v.cliente || "Balcão" }));
+}
+
+/** Totais por dia do período, somados no banco: base dos relatórios e do gráfico do painel. */
+async function porDia(consulta, usuario) {
+    return vendaModel.porDia(filtros(consulta, usuario));
 }
 
 async function obter(id, usuario) {
@@ -183,4 +192,4 @@ async function resumo(usuario) {
     };
 }
 
-module.exports = { agruparItens, registrar, listar, obter, resumo };
+module.exports = { porDia, agruparItens, registrar, listar, obter, resumo };
