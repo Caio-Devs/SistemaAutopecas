@@ -9,6 +9,7 @@ window.CarWear.paginas.produtos = {
         const C = window.CarWear;
         const $ = (id) => raiz.querySelector(`#${id}`);
 
+        const admin = C.usuario?.perfil === "administrador";
         const mensagens = $("mensagensProdutos");
         let produtosDaTela = [];
         let itemEmEdicao = null;    // null = cadastro; objeto = edição
@@ -102,11 +103,11 @@ window.CarWear.paginas.produtos = {
                                 title="Visualizar" aria-label="Visualizar ${nome}">
                             <i class="bi bi-eye"></i>
                         </button>
-                        <button class="btn btn-sm btn-outline-secondary" data-acao="editar" data-id="${p.idProduto}"
+                        <button class="btn btn-sm btn-outline-secondary" ${admin?"":"hidden"} data-acao="editar" data-id="${p.idProduto}"
                                 title="Editar" aria-label="Editar ${nome}">
                             <i class="bi bi-pencil"></i>
                         </button>
-                        <button class="btn btn-sm btn-outline-danger" data-acao="inativar" data-id="${p.idProduto}"
+                        <button class="btn btn-sm btn-outline-danger" ${admin?"":"hidden"} data-acao="inativar" data-id="${p.idProduto}"
                                 title="Inativar" aria-label="Inativar ${nome}" ${p.ativo ? "" : "disabled"}>
                             <i class="bi bi-slash-circle"></i>
                         </button>
@@ -249,6 +250,7 @@ window.CarWear.paginas.produtos = {
         // Eventos
         // ------------------------------------------
 
+        if(!admin){$("btnNovoProduto").classList.add("d-none");$("btnNovoServico").classList.add("d-none");}
         $("btnNovoProduto").addEventListener("click", () => abrirProduto(null, false));
         $("btnNovoServico").addEventListener("click", () => abrirServico(null, false));
         $("formProduto").addEventListener("submit", (e) => salvar(e, "FISICO"));
@@ -270,7 +272,7 @@ window.CarWear.paginas.produtos = {
 
         $("tabelaProdutos").addEventListener("click", (evento) => {
             const botao = evento.target.closest("button[data-acao]");
-            if (!botao) return;
+            if (!botao || (!admin && botao.dataset.acao !== "ver")) return;
             const item = produtosDaTela.find((p) => p.idProduto === Number(botao.dataset.id));
             if (!item) return;
 

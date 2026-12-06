@@ -1,6 +1,9 @@
 # Implantação – CarWear
 
-Como o sistema é distribuído e o passo a passo para rodar no computador (desenvolvimento) e no Render (hospedagem).
+Como o sistema é distribuído e o passo a passo para rodar no computador e no Render.
+
+- Site no ar: **https://carwear-b5g8.onrender.com**
+- Código: repositório `SistemaAutopecas`, branch `feat/integracao-final`
 
 ## 1. Diagrama de implantação
 
@@ -9,95 +12,117 @@ Como o sistema é distribuído e o passo a passo para rodar no computador (desen
 | Nó | O que roda nele |
 |---|---|
 | **Computador do usuário** | Navegador com as telas do CarWear: `index.html` e as páginas de cada módulo, com Bootstrap 5, Bootstrap Icons e Chart.js. |
-| **Render (Web Service)** | Node.js com a aplicação CarWear (Express, padrão MVC), que entrega as telas, responde a API em JSON e guarda a árvore AVL de produtos em memória. |
-| **Serviço de banco MySQL** | MySQL 8 com o schema `autopecas`. |
+| **Render (Web Service)** | Node.js com a aplicação CarWear (Express, padrão MVC com serviços), que entrega as telas, responde a API em JSON e guarda a árvore AVL de produtos em memória. |
+| **TiDB Cloud (Starter)** | Banco compatível com MySQL 8, schema `autopecas`. É o banco do site. |
+| **MySQL 8 local** (computador do grupo) | Mesmo schema, mais as views, procedures, functions e triggers de BD II (`database/bd2/`). É o banco das aulas e da apresentação de BD. |
 
-O navegador conversa com a aplicação por **HTTPS**. A aplicação conversa com o banco pela biblioteca **mysql2**, por TCP (porta 3306 no MySQL comum).
+O navegador conversa com a aplicação por **HTTPS**. A aplicação conversa com o banco pela biblioteca **mysql2**: no TiDB, pela porta 4000 com TLS obrigatório; no MySQL local, pela porta 3306.
 
-**Onde fica o banco.** O Render não oferece MySQL gerenciado. Por isso, na hospedagem, o banco fica em um **serviço MySQL externo**, compatível com MySQL 8. Um exemplo com plano gratuito é o TiDB Cloud. Outra opção é rodar o MySQL dentro do próprio Render com Docker e disco, mas essa opção é paga. No computador de desenvolvimento, usa-se o MySQL instalado na própria máquina.
+**Por que dois bancos.** O Render não oferece MySQL gerenciado, então o site usa o TiDB Cloud, que tem plano gratuito. O TiDB não aceita stored procedures, functions nem triggers, então esses recursos ficam no MySQL local. O código é o mesmo nos dois casos: só muda o arquivo `.env`. Os dados dos dois bancos são separados.
 
-## 2. O que precisa estar instalado (desenvolvimento)
+## 2. O que precisa estar instalado
 
 | Programa | Versão | Para quê |
 |---|---|---|
 | Git | qualquer recente | Baixar o projeto |
-| Node.js (já vem com o npm) | 20 LTS ou superior | Rodar a aplicação e instalar as dependências |
-| MySQL Server | 8.0 ou superior | Banco de dados (o script usa recursos do MySQL 8) |
-| MySQL Workbench | opcional | Abrir o modelo `docs/banco-de-dados/modelo-er.mwb` e rodar os scripts |
+| Node.js (já vem com o npm) | 20 ou superior | Rodar a aplicação e instalar as dependências |
+| MySQL Server | 8.0.16 ou superior | Banco local (os CHECK precisam do 8.0.16) |
+| MySQL Workbench | 8 | Ver o banco, abrir `docs/banco-de-dados/modelo-er.mwb` e rodar os scripts de BD II |
 | Navegador (Chrome, Edge ou Firefox) | atualizado | Usar o sistema |
 
-## 3. Rodar no computador
+## 3. Rodar no computador (MySQL local)
 
 ### 3.1 Baixar o projeto
 
 ```bash
-git clone https://github.com/<usuario>/SistemaAutopecas.git
+git clone https://github.com/Caio-Devs/SistemaAutopecas.git
 cd SistemaAutopecas
+git checkout feat/integracao-final
 ```
 
-### 3.2 Criar o banco de dados
+### 3.2 Configurar a conexão
 
-1. Abrir o MySQL (pelo Workbench ou pelo terminal).
-2. Rodar o script de criação do schema e das tabelas:
-   ```bash
-   mysql -u root -p < database/schema/01.schema.sql
-   ```
-   Isso cria o schema `autopecas` com as 12 tabelas.
-3. Rodar o script com os dados iniciais de demonstração (perfis, usuários `admin` e `operador`, categorias e produtos), que fica em `database/seed/`.
-
-### 3.3 Configurar a conexão
-
-Copiar o arquivo `.env.example` para `.env` e preencher com os dados do seu MySQL:
+Copiar o `.env.example` para `.env` e preencher:
 
 ```
 DB_HOST=localhost
 DB_PORT=3306
-DB_USER=seu_usuario
-DB_PASSWORD=sua_senha
+DB_USER=root
+DB_PASSWORD=<senha do seu MySQL>
 DB_NAME=autopecas
+DB_SSL=false
 PORT=3000
-SESSION_SECRET=uma_frase_secreta_qualquer
+FORNECEDOR_PADRAO_ID=1
+NODE_ENV=development
 ```
 
-> O arquivo `.env` tem senha e **não vai para o GitHub** (ele fica no `.gitignore`). Use um usuário do banco só para a aplicação, sem permissão de DELETE nas tabelas com histórico (veja a seção de segurança em [../banco-de-dados/](../banco-de-dados/)).
+> O `.env` tem senha e **não vai para o GitHub** (está no `.gitignore`).
 
-### 3.4 Instalar as dependências e iniciar
+### 3.3 Instalar, criar o banco e iniciar
 
 ```bash
 npm install
+npm run banco -- --recriar
 npm start
 ```
 
-Quando a aplicação inicia, ela carrega os produtos ativos do banco na árvore AVL e mostra no terminal quantos produtos foram carregados e a altura da árvore.
+- `npm run banco` roda `database/schema/01.schema.sql` (13 tabelas) e `database/seed/01.seed.sql` (dados iniciais). Com `-- --recriar`, apaga o banco `autopecas` e cria de novo.
+- Ao iniciar, o servidor carrega os produtos na árvore AVL e mostra no terminal quantos foram carregados e o desenho da árvore.
 
-### 3.5 Acessar
+### 3.4 Acessar
 
-Abrir o navegador em `http://localhost:3000`.
+Abrir `http://localhost:3000`.
 
 | Usuário | Perfil | Senha |
 |---|---|---|
-| `admin` | Administrador | definida no script de dados iniciais |
-| `operador` | Operador | definida no script de dados iniciais |
+| `admin` | Administrador | `admin123` |
+| `operador` | Operador | `operador123` |
 
-## 4. Publicar no Render
+No primeiro acesso de cada usuário aparece o aviso de privacidade (LGPD), que precisa ser aceito.
 
-1. **Banco:** criar o banco MySQL no serviço escolhido e rodar nele o `database/schema/01.schema.sql` e o script de dados iniciais. Anotar o endereço (host), a porta, o usuário e a senha.
-2. **Aplicação:** no painel do Render, criar um **Web Service** ligado ao repositório `SistemaAutopecas` do GitHub, com:
+### 3.5 Recursos de BD II
+
+Seguir o [`database/bd2/LEIA-ME.md`](../../database/bd2/LEIA-ME.md): no Workbench, rodar primeiro os 2 arquivos de `database/rotinas`, depois os scripts `01` a `06` de `database/bd2`, e usar o `08_demonstracao.sql` na apresentação. O backup e a restauração estão em `07_backup_e_restauracao.md`.
+
+## 4. Publicar online (Render + TiDB Cloud)
+
+1. **Banco:** no TiDB Cloud, criar um cluster **Starter** (região N. Virginia). Em **Connect**, copiar host, porta (4000), usuário (`prefixo.root`) e gerar a senha.
+2. **Criar as tabelas no TiDB:** no `.env` do computador, colocar os dados do TiDB com `DB_PORT=4000` e `DB_SSL=true`, e rodar `npm run banco`. Depois, voltar o `.env` para o MySQL local.
+3. **Aplicação:** no Render, criar um **Web Service** ligado ao repositório, com:
+   - **Branch:** `feat/integracao-final`
    - **Runtime:** Node
    - **Build Command:** `npm install`
    - **Start Command:** `npm start`
-3. **Variáveis de ambiente:** na aba *Environment* do serviço, cadastrar `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` e `SESSION_SECRET`. A porta (`PORT`) o próprio Render informa; a aplicação deve usar `process.env.PORT`.
-4. **Publicar:** a cada `git push` na branch configurada, o Render baixa o código e publica de novo. O endereço fica no formato `https://<nome-do-servico>.onrender.com`.
+4. **Variáveis de ambiente** (aba *Environment*):
 
-> No plano gratuito, o serviço "dorme" depois de 15 minutos sem acesso e leva cerca de 1 minuto para acordar. Antes da apresentação, abram o sistema alguns minutos antes.
+   | Variável | Valor |
+   |---|---|
+   | `DB_HOST` | host do TiDB |
+   | `DB_PORT` | `4000` |
+   | `DB_USER` | `prefixo.root` |
+   | `DB_PASSWORD` | senha do TiDB |
+   | `DB_NAME` | `autopecas` |
+   | `DB_SSL` | `true` |
+   | `NODE_ENV` | `production` (o cookie de sessão passa a exigir HTTPS) |
+   | `FORNECEDOR_PADRAO_ID` | `1` |
+
+   A porta (`PORT`) o próprio Render informa.
+5. **Publicar:** a cada commit na branch, o Render publica de novo. Se o deploy falhar, o site continua na última versão que funcionou; o motivo aparece em **Logs**.
+
+> **Antes de cada commit, rodar `npm test`.** Um erro de sintaxe derruba o deploy.
+>
+> No plano gratuito, o serviço "dorme" depois de 15 minutos sem acesso e leva cerca de 1 minuto para acordar. Abram o site alguns minutos antes da apresentação.
+>
+> No TiDB, os códigos novos (`AUTO_INCREMENT`) podem pular números (ex.: P30002). É normal no TiDB: ele reserva faixas de números por servidor.
 
 ## 5. Roteiro da demonstração
 
 Seguir o fluxo da seção 4 de [design.md](design.md) e os testes de [testes.md](testes.md):
 
-1. Entrar como `admin` e mostrar o cadastro de um produto.
+1. Entrar como `admin`, aceitar o aviso LGPD e mostrar o cadastro de um produto.
 2. Entrar como `operador` e fazer uma venda (CT01).
 3. Tentar vender mais do que o estoque (CT02).
 4. Fazer uma venda que gera alerta (CT03).
 5. Mostrar que o Operador não acessa o painel (CT04).
-6. Entrar como `admin` e mostrar o painel com o alerta e a curva ABC.
+6. Entrar como `admin` e mostrar o painel, os alertas (reposição, previsão de demanda e despesas fora do padrão) e a Curva ABC.
+7. No MySQL local, rodar o `database/bd2/08_demonstracao.sql`.

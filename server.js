@@ -15,6 +15,7 @@ const app = express();
 const PORTA = Number(process.env.PORT) || 3000;
 
 app.disable("x-powered-by");
+app.set("trust proxy", 1); // atrás do proxy do Render: req.ip passa a ser o IP real de quem acessa
 app.use(express.json({ limit: "100kb" }));
 
 // API em JSON

@@ -42,11 +42,14 @@ SistemaAutopecas/
 │   ├── services/          regras de negócio e transações
 │   ├── models/            SQL de cada tabela
 │   ├── estruturas/        ArvoreAVL.js e NoAVL.js
+│   ├── teoria-computacao/ lógica, teoria dos números e RSA (Teoria da Computação)
 │   ├── views/             index.html e pages/ (telas de cada módulo)
 │   └── public/            css/ e js/ (estilo e scripts das telas)
 ├── database/
 │   ├── schema/            01.schema.sql
-│   └── seed/              dados iniciais
+│   ├── seed/              dados iniciais
+│   ├── rotinas/           function e view do estoque crítico (MySQL local)
+│   └── bd2/               views, procedures, functions, triggers e permissões (MySQL local)
 ├── tests/                 testes
 └── docs/                  documentação
 ```
@@ -68,10 +71,12 @@ SistemaAutopecas/
 | D11 | Toda mudança de estoque vira uma **movimentação** (tipo + motivo) | O histórico mostra de onde veio cada alteração: compra, venda, perda ou ajuste (RF15). |
 | D12 | **Inativar** em vez de excluir | Produtos, clientes, fornecedores e usuários já usados continuam no histórico. As chaves estrangeiras não usam CASCADE (RN06). |
 | D13 | Preço gravado **no item da venda** (`preco_unitario`) | Venda antiga mostra o preço daquela época, mesmo que o produto mude de preço depois (RF20). |
-| D14 | Senha com **hash bcrypt** e login por **sessão** | Mesmo que alguém veja o banco, não descobre as senhas. A sessão guarda quem está logado e o perfil (RN08). |
+| D14 | Senha com **hash bcrypt** e login por **sessão** | Mesmo que alguém veja o banco, não descobre as senhas. O login gera um token aleatório guardado num cookie HttpOnly (o JavaScript da página não consegue ler) que vale 8 horas (RN08). |
 | D15 | Permissão verificada **no servidor** (middleware) | Esconder o botão não basta; o middleware recusa o pedido do Operador para rotas de Administrador (RNF02). |
 | D16 | Consultas **parametrizadas** (`?` no SQL) | Impede injeção de SQL (RNF03). |
 | D17 | "Inteligência" por **regras explícitas** | Cada alerta guarda e mostra os dados de entrada, a regra e o resultado (colunas da tabela `alertas`), então o usuário entende por que ele apareceu (RN10). Não usamos IA generativa. |
+| D18 | Site com **TiDB Cloud**; recursos de BD II no **MySQL local** | O TiDB é compatível com MySQL e tem plano gratuito, mas não aceita stored procedures, functions nem triggers. O mesmo código roda nos dois bancos (só muda o `.env`), então as rotinas de BD II ficam em `database/rotinas/` e `database/bd2/` e são demonstradas no MySQL local com o Workbench. |
+| D19 | Regras importantes **no código e no banco** | A venda e os alertas são garantidos pelo servidor (que funciona no TiDB) e, no MySQL local, também por procedure e trigger. Os dois usam o mesmo texto e não duplicam alertas. |
 
 ## 3. Diagramas UML
 
@@ -81,25 +86,25 @@ Os arquivos-fonte (`.puml`) e as imagens estão em [`uml/`](uml/). A versão em 
 
 ![Diagrama de casos de uso](uml/1_casos_de_uso.png)
 
-O **Administrador herda** os casos de uso do **Operador** (seta de generalização), então pode fazer tudo o que o Operador faz. O Operador vende, consulta o estoque, registra entradas e saídas e cadastra clientes; o Administrador cuida do resto, incluindo ajustes de estoque e a anonimização de clientes. "Registrar venda" sempre inclui "Verificar estoque disponível" e "Dar baixa no estoque".
+O **Administrador herda** os casos de uso do **Operador** (seta de generalização), então pode fazer tudo o que o Operador faz. O Operador vende, consulta o estoque, registra entradas e saídas e cadastra clientes; o Administrador cuida do resto, incluindo ajustes de estoque e a anonimização de clientes. "Registrar venda" sempre inclui "Verificar estoque disponível" e "Dar baixa no estoque". No primeiro acesso, "Fazer login" é estendido por "Aceitar aviso de privacidade (LGPD)". O Operador também vê os alertas de reposição; o Administrador controla o acesso dos operadores e consulta a Curva ABC.
 
 ### 3.2 Atividades – Registrar venda
 
 ![Diagrama de atividades](uml/2_atividades_venda.png)
 
-Mostra o passo a passo da venda em três raias (Operador, Sistema e Banco de dados): adicionar itens, validar a quantidade, confirmar e gravar tudo em uma transação (venda, itens, baixa no estoque e movimentação de saída). Com COMMIT, a árvore AVL e os alertas são atualizados; com ROLLBACK, nada muda.
+Mostra o passo a passo da venda em três raias (Operador, Sistema e Banco de dados): adicionar itens, validar a quantidade, confirmar e gravar tudo em uma transação (travar cada produto, dar baixa no estoque, gravar a movimentação de saída, a venda e os itens). Com COMMIT, a árvore AVL e os alertas são atualizados; com ROLLBACK, nada muda.
 
 ### 3.3 Sequência – Registrar venda
 
 ![Diagrama de sequência](uml/3_sequencia_venda.png)
 
-Mostra quais partes do código participam da venda e em que ordem trocam mensagens: a tela de vendas chama a API com `fetch`, e o `produtoController` busca o produto na `ArvoreAVL` e devolve os dados em JSON. Na confirmação, o `vendaController` chama o `vendaService`, que abre uma transação e grava a venda pelos models (`vendaModel` e `produtoModel`). Depois do commit, ele atualiza a árvore e pede ao `alertaService` para gerar ou resolver alertas.
+Mostra quais partes do código participam da venda e em que ordem, com os nomes reais das funções. O `vendaService` confere na `ArvoreAVL` se os produtos existem, abre a transação e, para cada item, trava a linha do produto (`SELECT ... FOR UPDATE`). Se o estoque não basta, o fragmento `break` mostra a saída: `ROLLBACK` e resposta 422, sem gravar nada. Senão, dá baixa, grava a movimentação e, no fim, a venda e os itens, e faz o `COMMIT`. Só depois do `COMMIT` o `estoqueService` relê o produto no banco, atualiza o nó na árvore e gera ou resolve o alerta de reposição.
 
 ### 3.4 Classes
 
 ![Diagrama de classes](uml/4_classes.png)
 
-O modelo de domínio segue as tabelas do banco `autopecas`: `Perfil`, `Usuario`, `CategoriaProduto`, `Produto`, `Cliente`, `Fornecedor`, `Venda`, `ItemVenda`, `MovimentacaoEstoque`, `Alerta`, `CategoriaDespesa` e `Despesa`. Os campos ENUM do banco viram constantes no JavaScript (`TipoProduto`, `TipoMovimentacao`, `MotivoMovimentacao`, `StatusAlerta`). No código, cada entidade tem um arquivo em `src/models` com as consultas SQL da tabela. Uma venda tem **um ou mais** itens (composição), e o cliente da venda é **opcional** (venda de balcão). As classes `ArvoreAVL` e `NoAVL` (pasta `src/estruturas`) guardam os produtos em memória.
+O modelo de domínio segue as tabelas do banco `autopecas`: `Perfil`, `Usuario` (com o `ControleAcesso` das permissões de cada operador), `CategoriaProduto`, `Produto`, `Cliente`, `Fornecedor`, `Venda`, `ItemVenda`, `MovimentacaoEstoque`, `Alerta`, `CategoriaDespesa` e `Despesa`. As enumerações (`TipoProduto`, `TipoMovimentacao`, `MotivoMovimentacao`, `StatusAlerta`) são os campos ENUM do banco. As classes do domínio aparecem só com atributos: no CarWear, os dados ficam nas tabelas, as consultas SQL em `src/models` e as regras em `src/services`, e não em métodos dessas classes. Já `ArvoreAVL` e `NoAVL` são classes de verdade no código, e o diagrama mostra os métodos que elas têm. Uma venda tem **um ou mais** itens (composição), e o cliente da venda é **opcional** (venda de balcão). As duas ficam em `src/estruturas` e guardam os produtos em memória.
 
 O diagrama de implantação está em [implantacao.md](implantacao.md).
 
@@ -107,8 +112,8 @@ O diagrama de implantação está em [implantacao.md](implantacao.md).
 
 Fluxo usado na demonstração, do cadastro até o acompanhamento:
 
-1. **Administrador** entra no sistema e cadastra uma categoria (ex.: "Filtros") e um produto físico (ex.: "Filtro de óleo", preço R$ 35,00, estoque 10, mínimo 5). O sistema dá o código 1 ao produto e o insere na árvore AVL.
-2. **Operador** entra no sistema e busca o produto pelo código 1. A busca passa pela árvore AVL.
+1. **Administrador** entra no sistema e cadastra uma categoria (ex.: "Filtros") e um produto físico (ex.: "Filtro de óleo", preço R$ 35,00, estoque 10, mínimo 5). O banco gera o código do produto (por exemplo, P009), e o sistema o insere na árvore AVL.
+2. **Operador** entra no sistema e busca o produto pelo código. A busca passa pela árvore AVL.
 3. **Operador** registra uma venda de 6 unidades. O sistema confere o estoque e grava a venda, o item, a baixa e a movimentação SAIDA / VENDA em uma única transação.
 4. O estoque passa a ser 4. Como 4 ≤ 5, o sistema **gera um alerta de reposição** com os dados de entrada, a regra e o resultado.
 5. **Operador** tenta vender 10 unidades. O sistema **bloqueia** com a mensagem "Estoque insuficiente" e não altera nada.
@@ -124,8 +129,8 @@ Fluxo usado na demonstração, do cadastro até o acompanhamento:
 | Nome e login do **usuário** | Entrar no sistema e saber quem fez cada operação | `usuarios.nome_usuario`, `usuarios.login_usuario` | Administrador | Acesso restrito; login não aparece em relatórios |
 | Senha do **usuário** | Autenticação | `usuarios.senha_hash` | Ninguém (só o hash é guardado) | Hash com salt; fora de logs e exportações |
 | Nome e telefone do **cliente** | Ligar a venda ao cliente e consultar o histórico de compras | `clientes.nome`, `clientes.telefone` | Operador (cadastrar, consultar e editar) e Administrador (também histórico e anonimização) | Acesso só para usuários logados; anonimização a pedido |
-| Nome e telefone do **fornecedor** | Registrar compras e entradas de estoque | `fornecedores.nome`, `fornecedores.telefone` | Administrador | Tratado como dado pessoal quando o fornecedor for pessoa física ou MEI |
-| Data e hora do **aceite do aviso de privacidade** | Comprovar que o usuário foi informado | `usuarios.data_aceite_lgpd` (coluna a criar) | Administrador | Somente leitura |
+| Nome e telefone do **fornecedor** | Registrar compras e entradas de estoque | `fornecedores.nome`, `fornecedores.telefone` | Administrador (o Operador só consulta) | Tratado como dado pessoal quando o fornecedor for pessoa física ou MEI |
+| Data e hora do **aceite do aviso de privacidade** | Comprovar que o usuário foi informado | `usuarios.data_aceite_lgpd` | Fica só no banco (não aparece em telas) | Gravada uma vez, no primeiro aceite |
 
 O sistema **não** coleta CPF, e-mail, endereço nem dados de pagamento de clientes, porque eles não são necessários para as funções do projeto (minimização, RNF06).
 
@@ -134,9 +139,9 @@ O sistema **não** coleta CPF, e-mail, endereço nem dados de pagamento de clien
 - Senhas guardadas com hash e salt (bcrypt).
 - Permissões verificadas no servidor: o Operador só vê os dados de clientes necessários para o atendimento e não acessa o histórico de compras nem o painel gerencial.
 - Consultas SQL parametrizadas, contra injeção de SQL.
-- Comunicação por HTTPS quando o sistema estiver em rede.
+- Comunicação por HTTPS no site (Render) e conexão criptografada (TLS) com o banco TiDB Cloud.
 - Anonimização do cliente a pedido: o nome vira um texto genérico, o telefone é apagado e o cliente fica inativo, mas as vendas continuam no histórico (RF33).
-- Aviso de privacidade no primeiro acesso, com registro do aceite (RF10).
+- Aviso de privacidade no primeiro acesso: o sistema só libera o uso depois do aceite, e grava a data e a hora (RF10).
 - Backup diário do banco, com acesso restrito (RNF15).
 
 ### 5.3 Por que a LGPD se aplica

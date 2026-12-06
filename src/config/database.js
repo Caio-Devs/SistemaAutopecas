@@ -16,6 +16,7 @@ const pool = mysql.createPool({
     charset: "utf8mb4",
     waitForConnections: true,
     enableKeepAlive: true,     // evita quedas de conexão em bancos na nuvem (TiDB Cloud)
+    connectTimeout: 30000,     // o TiDB pode demorar a responder quando o servidor acaba de acordar (padrão: 10 s)
     connectionLimit: 10,
     decimalNumbers: true,      // DECIMAL volta como número, e não como texto
     dateStrings: false
@@ -41,4 +42,18 @@ async function emTransacao(funcao) {
     }
 }
 
-module.exports = { pool, emTransacao };
+/**
+ * Acrescenta uma coluna se ela ainda não existir. Serve para bancos já instalados
+ * (como o TiDB do site) receberem colunas novas sem precisar recriar o banco.
+ * "tabela", "coluna" e "definicao" vêm sempre do código, nunca do usuário.
+ */
+async function garantirColuna(tabela, coluna, definicao) {
+    const [colunas] = await pool.query(
+        `SELECT 1 FROM information_schema.columns
+          WHERE table_schema = DATABASE() AND table_name = ? AND column_name = ?`,
+        [tabela, coluna]
+    );
+    if (colunas.length === 0) await pool.query(`ALTER TABLE ${tabela} ADD COLUMN ${coluna} ${definicao}`);
+}
+
+module.exports = { pool, emTransacao, garantirColuna };

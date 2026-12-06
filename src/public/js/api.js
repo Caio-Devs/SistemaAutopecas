@@ -27,6 +27,7 @@ window.CarWear = window.CarWear || { paginas: {} };
 
         const dados = await resposta.json().catch(() => ({}));
         if (!resposta.ok) {
+            if(resposta.status===401 && !url.startsWith("/api/auth/")) location.replace("/login.html");
             throw new Error(dados.erro || `Erro ${resposta.status} no servidor.`);
         }
         return dados;

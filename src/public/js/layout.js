@@ -3,7 +3,20 @@
 // CARWEAR - GERENCIAMENTO DO LAYOUT
 // ==================================================
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
+    let usuario;
+    try { usuario=await window.CarWear.api.get("/api/auth/me"); } catch(e) { location.replace("/login.html"); return; }
+    if(usuario.temporaria){location.replace("/trocar-senha.html");return;}
+    window.CarWear.usuario=usuario;
+    if(!usuario.aceiteLgpd) mostrarAvisoLgpd();
+    const admin=usuario.perfil==="administrador";
+    const mapa={produtos:"consultar_produtos",estoque:"consultar_estoque",vendas:"registrar_venda",clientes:"consultar_clientes",fornecedores:"consultar_fornecedores",categorias:"consultar_categorias",relatorios:"consultar_vendas_proprias",alertas:"consultar_alertas"};
+    const permitidas=new Set(Object.keys(mapa).filter(p=>!Array.isArray(usuario.permissoes)||usuario.permissoes.includes(mapa[p])));
+    document.querySelector(".user-info strong").textContent=usuario.nome;
+    document.querySelector(".user-info span").textContent=admin?"Administrador":"Operador";
+    const sair=document.querySelector(".logout"); sair.disabled=false; sair.onclick=async()=>{try{await window.CarWear.api.post("/api/auth/logout",{});location.replace("/login.html");}catch(e){alert(e.message);}};
+    document.querySelectorAll(".menu-item[data-page]").forEach(b=>{if(!admin&&!permitidas.has(b.dataset.page)) b.classList.add("d-none");});
+
 
     const sidebar = document.getElementById("sidebar");
     const toggleSidebar = document.getElementById("toggleSidebar");
@@ -130,7 +143,7 @@ document.addEventListener("DOMContentLoaded", () => {
             item => item.dataset.page === pageId
         );
 
-        if (!selectedButton) {
+        if (!selectedButton || (!admin && !permitidas.has(pageId))) {
             return;
         }
 
@@ -187,6 +200,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
         try {
 
+            if (!admin && pageId === "relatorios") {
+                const vendas=await window.CarWear.api.get("/api/vendas/minhas");
+                if(request.signal.aborted)return;
+                const C=window.CarWear;
+                pageContent.innerHTML=`<div class="content-card"><h2>Minhas vendas</h2><p>Últimas 500 vendas registradas por você.</p><table class="table"><thead><tr><th>Venda</th><th>Data</th><th>Total</th></tr></thead><tbody>${vendas.map(v=>`<tr><td>${C.esc(v.id_venda)}</td><td>${C.esc(C.dataHora(v.data_venda))}</td><td>${C.moeda(v.valor_total)}</td></tr>`).join("")||"<tr><td colspan=3>Nenhuma venda registrada.</td></tr>"}</tbody></table></div>`;return;
+            }
+            if(!admin && ["fornecedores","categorias"].includes(pageId)){
+                const C=window.CarWear, dados=await C.api.get("/api/"+pageId);
+                if(request.signal.aborted)return;
+                pageContent.innerHTML='<div class="content-card"><h2>'+C.esc(pageName)+'</h2><p>Consulta somente leitura</p><table class="table"><thead><tr><th>Nome</th></tr></thead><tbody>'+dados.map(d=>'<tr><td>'+C.esc(d.nome)+'</td></tr>').join("")+'</tbody></table></div>';return;
+            }
             const response = await fetch(
                 `pages/${pageId}.html`,
                 {
@@ -341,20 +365,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 data: {
 
-                    labels: [
-                        "Seg", "Ter", "Qua", "Qui",
-                        "Sex", "Sáb", "Dom"
-                    ],
+                    labels: [],   // preenchido por paginas/dashboard.js com dados do banco
 
                     datasets: [{
 
                         label: "Faturamento",
 
-                        // Dados demonstrativos
-                        data: [
-                            1100, 1650, 1300, 2100,
-                            1800, 2800, 1700
-                        ],
+                        data: [],
 
                         borderColor: "#2563eb",
                         backgroundColor: "rgba(37, 99, 235, 0.10)",
@@ -468,18 +485,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 data: {
 
-                    labels: [
-                        "Filtro de óleo",
-                        "Pastilha de freio",
-                        "Vela de ignição",
-                        "Correia dentada",
-                        "Outros"
-                    ],
+                    labels: [],   // preenchido por paginas/dashboard.js com dados do banco
 
                     datasets: [{
 
-                        // Dados demonstrativos
-                        data: [35, 25, 18, 12, 10],
+                        data: [],
 
                         backgroundColor: [
                             "#2563eb",
@@ -539,8 +549,43 @@ document.addEventListener("DOMContentLoaded", () => {
 
     updateMenuAccessibility();
 
-    navigateTo("dashboard");
+    if(admin)navigateTo("dashboard");else if(permitidas.size)navigateTo([...permitidas][0]);else pageContent.textContent="Nenhum módulo autorizado. Procure o administrador.";
 
     console.log("CarWear - Interface modular carregada.");
 
 });
+
+// RF10: aviso de privacidade (LGPD) no primeiro acesso. Só fecha com o aceite ou saindo do sistema.
+function mostrarAvisoLgpd() {
+    document.body.insertAdjacentHTML("beforeend", `
+<div class="modal fade" id="modalLgpd" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="tituloLgpd" aria-modal="true" role="dialog">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title" id="tituloLgpd"><i class="bi bi-shield-lock me-2"></i>Aviso de privacidade (LGPD)</h5></div>
+    <div class="modal-body">
+      <p>Antes de usar o CarWear, leia como o sistema trata os dados pessoais:</p>
+      <ul>
+        <li><strong>Finalidade:</strong> os dados servem só para a gestão de clientes, fornecedores, funcionários e vendas da loja.</li>
+        <li><strong>Mínimo necessário:</strong> dos clientes, o sistema guarda só nome e telefone.</li>
+        <li><strong>Acesso:</strong> cada usuário vê apenas o que o perfil dele permite (Administrador ou Operador).</li>
+        <li><strong>Segurança:</strong> senhas com hash (bcrypt), sessão protegida e conexão criptografada com o banco.</li>
+        <li><strong>Direitos do titular:</strong> a pedido do cliente, o Administrador pode anonimizar os dados dele.</li>
+        <li><strong>Seu compromisso:</strong> usar os dados só para o trabalho e não copiá-los para fora do sistema.</li>
+      </ul>
+      <p class="small text-secondary mb-0">A data do seu aceite fica registrada. A política completa está em Configurações.</p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline-secondary" id="lgpdSair">Sair</button>
+      <button type="button" class="btn btn-primary" id="lgpdAceitar">Li e aceito</button>
+    </div>
+  </div></div>
+</div>`);
+    const elemento = document.getElementById("modalLgpd");
+    const modal = new bootstrap.Modal(elemento);
+    document.getElementById("lgpdSair").onclick = () => document.querySelector(".logout").click();
+    document.getElementById("lgpdAceitar").onclick = async (e) => {
+        e.target.disabled = true;
+        try { await window.CarWear.api.post("/api/auth/aceite-lgpd", {}); window.CarWear.usuario.aceiteLgpd = true; modal.hide(); }
+        catch (erro) { alert(erro.message); e.target.disabled = false; }
+    };
+    modal.show();
+}

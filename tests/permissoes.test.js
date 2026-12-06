@@ -1,0 +1,6 @@
+const {test}=require("node:test");const assert=require("node:assert/strict");const {permitido,exigir}=require("../src/middlewares/permissoes");
+const op={autenticado:true,ativo:true,perfil:"operador"},admin={...op,perfil:"administrador"};
+for(const acao of ["consultar_produtos","movimentar_estoque","registrar_venda","inativar_cliente","consultar_fornecedores","consultar_categorias","consultar_vendas_proprias"])test("Operador permite "+acao,()=>assert.equal(permitido(op,acao),true));
+for(const acao of ["alterar_preco","editar_produto","inativar_produto","cancelar_venda","gerenciar_fornecedores","gerenciar_categorias","consultar_relatorios","gerenciar_funcionarios"])test("Operador nega "+acao,()=>{assert.equal(permitido(op,acao),false);assert.equal(permitido(admin,acao),true);});
+test("Sem autenticação ou perfil válido",()=>{for(const u of [null,{...op,ativo:false},{...op,autenticado:false},{...op,perfil:"outro"}])assert.equal(permitido(u,"consultar_produtos"),false);});
+test("Middleware retorna 401 ou 403",()=>{for(const [usuario,esperado] of [[null,401],[op,403]]){let status;exigir("alterar_preco")({usuario},{status(n){status=n;return this;},json(){}},()=>assert.fail("Acesso indevido"));assert.equal(status,esperado);}});

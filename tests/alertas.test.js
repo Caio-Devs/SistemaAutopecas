@@ -1,0 +1,13 @@
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const {recomendar,resumir}=require("../src/services/alertaService");
+const p={idProduto:1,descricao:"Filtro",tipo:"FISICO",ativo:true,estoqueAtual:3,estoqueMinimo:10};
+test("Recomendação abaixo do mínimo",()=>assert.equal(recomendar(p).quantidade,8));
+test("No mínimo recomenda uma unidade",()=>assert.equal(recomendar({...p,estoqueAtual:10}).quantidade,1));
+test("Acima do mínimo resolve alerta",()=>assert.equal(recomendar({...p,estoqueAtual:11}),null));
+test("Sem estoque",()=>assert.equal(recomendar({...p,estoqueAtual:0}).quantidade,11));
+test("Serviço não gera alerta",()=>assert.equal(recomendar({...p,tipo:"SERVICO"}),null));
+test("Inativo não gera alerta",()=>assert.equal(recomendar({...p,ativo:false}),null));
+test("Justificativa contém entradas e resultado",()=>assert.match(recomendar(p).justificativa,/3 unidade.*10.*8 unidade/));
+test("Resumo separa situações",()=>{const r=resumir([p,{...p,idProduto:2,estoqueAtual:0},{...p,idProduto:3,estoqueAtual:11}]);assert.deepEqual([r.ativos,r.baixo,r.semEstoque,r.normal],[2,1,1,1]);});
+test("Simulação de venda e reposição",()=>{assert.equal(resumir([{...p,estoqueAtual:12}]).ativos,0);assert.equal(resumir([{...p,estoqueAtual:10}]).ativos,1);assert.equal(resumir([{...p,estoqueAtual:11}]).ativos,0);});

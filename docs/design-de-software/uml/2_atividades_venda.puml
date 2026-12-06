@@ -1,49 +1,48 @@
 @startuml
-title Diagrama de Atividades – Registrar venda
+skinparam monochrome true
+skinparam shadowing false
 
 |Operador|
 start
-:Abrir tela de venda;
+:Abrir Nova venda;
 repeat
-  :Informar código do produto e quantidade;
+  :Informar código e quantidade;
   |Sistema|
   :Buscar produto na árvore AVL;
-  if (Produto encontrado e ativo?) then (não)
-    :Mostrar "Produto não encontrado";
-  else (sim)
-    if (Quantidade > 0 e ≤ estoque atual?) then (sim)
-      :Adicionar item e calcular subtotal;
-      :Atualizar total da venda;
-    else (não)
-      :Bloquear item com mensagem clara;
-    endif
+  if (Produto ativo e com estoque\nsuficiente?) then (sim)
+    :Adicionar item e somar subtotal;
+  else (não)
+    :Avisar "Estoque insuficiente"\nou "Produto não encontrado";
   endif
   |Operador|
-repeat while (Adicionar outro item?) is (sim) not (não)
-
+repeat while (Outro item?) is (sim) not (não)
 :Confirmar venda;
+
 |Sistema|
-if (Venda sem nenhum item?) then (sim)
-  :Mostrar "Adicione pelo menos um item";
+if (Venda tem itens?) then (não)
+  :Avisar "Adicione pelo menos um item";
   stop
-else (não)
+else (sim)
 endif
 
 |Banco de dados|
 :Iniciar transação;
+:Travar cada produto\n(SELECT ... FOR UPDATE);
+:Dar baixa no estoque e gravar\nmovimentação de saída;
 :Gravar venda e itens;
-:Baixar estoque e gravar movimentação SAIDA / VENDA;
-if (Tudo gravado sem erro?) then (sim)
-  :COMMIT;
-else (não)
+if (Algum erro?) then (sim)
   :ROLLBACK;
   |Sistema|
-  :Mostrar erro (estoque não foi alterado);
+  :Mostrar o erro;
   stop
+else (não)
+  |Banco de dados|
+  :COMMIT;
 endif
+
 |Sistema|
-:Reler estoque no banco e atualizar nó da árvore AVL;
-:Gerar ou resolver alertas de reposição;
-:Mostrar "Venda concluída";
+:Atualizar o nó do produto na árvore AVL;
+:Gerar ou resolver alerta de reposição;
+:Mostrar número e total da venda;
 stop
 @enduml

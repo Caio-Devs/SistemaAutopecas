@@ -1,153 +1,156 @@
 @startuml
-title Diagrama de Classes – CarWear (modelo de domínio)
+skinparam monochrome true
+skinparam shadowing false
 skinparam classAttributeIconSize 0
+hide circle
+hide empty methods
 
-enum TipoProduto {
-  FISICO
-  SERVICO
+package "Modelo de domínio" {
+  class Perfil {
+    idPerfil: int
+    tipoPerfil: string
+  }
+  class Usuario {
+    idUsuario: int
+    nomeUsuario: string
+    loginUsuario: string
+    senhaHash: string
+    ativo: boolean
+    dataCadastro: DateTime
+    dataAceiteLgpd: DateTime
+  }
+  class ControleAcesso {
+    permissoes: string[]
+    temporaria: boolean
+    versao: int
+  }
+  class CategoriaProduto {
+    idCategoriaProduto: int
+    nome: string
+    ativo: boolean
+  }
+  class Produto {
+    idProduto: int
+    descricao: string
+    preco: decimal
+    tipo: TipoProduto
+    estoqueAtual: int
+    estoqueMinimo: int
+    ativo: boolean
+  }
+  class Cliente {
+    idCliente: int
+    nome: string
+    telefone: string
+    ativo: boolean
+  }
+  class Fornecedor {
+    idFornecedor: int
+    nome: string
+    telefone: string
+    ativo: boolean
+  }
+  class Venda {
+    idVenda: int
+    dataVenda: DateTime
+    valorTotal: decimal
+  }
+  class ItemVenda {
+    idItemVenda: int
+    quantidade: int
+    precoUnitario: decimal
+  }
+  class MovimentacaoEstoque {
+    idMovimentacao: int
+    tipo: TipoMovimentacao
+    motivo: MotivoMovimentacao
+    quantidade: int
+    dataHora: DateTime
+  }
+  class Alerta {
+    idAlerta: int
+    tipo: string
+    dadosEntrada: string
+    regra: string
+    resultado: string
+    status: StatusAlerta
+    dataGeracao: DateTime
+    dataResolucao: DateTime
+  }
+  class CategoriaDespesa {
+    idCategoriaDespesa: int
+    nome: string
+    ativo: boolean
+  }
+  class Despesa {
+    idDespesa: int
+    valor: decimal
+    dataDespesa: Date
+    descricao: string
+  }
+
+  enum TipoProduto <<enumeration>> {
+    FISICO
+    SERVICO
+  }
+  enum TipoMovimentacao <<enumeration>> {
+    ENTRADA
+    SAIDA
+  }
+  enum MotivoMovimentacao <<enumeration>> {
+    COMPRA
+    VENDA
+    PERDA
+    AJUSTE
+  }
+  enum StatusAlerta <<enumeration>> {
+    ATIVO
+    RESOLVIDO
+  }
 }
 
-enum TipoMovimentacao {
-  ENTRADA
-  SAIDA
+package "estruturas" {
+  class ArvoreAVL {
+    -raiz: NoAVL
+    -tamanho: int
+    -ultimasComparacoes: int
+    +inserir(produto: Produto): void
+    +buscar(idProduto: int): Produto
+    +atualizar(produto: Produto): boolean
+    +remover(idProduto: int): boolean
+    +listarEmOrdem(): Produto[]
+    +buscarPorDescricao(texto: string): Produto[]
+    +gerarAlertas(): Produto[]
+    +altura(): int
+    +verificar(): object
+    -balancear(no: NoAVL): NoAVL
+    -rotacaoDireita(y: NoAVL): NoAVL
+    -rotacaoEsquerda(x: NoAVL): NoAVL
+  }
+  class NoAVL {
+    +produto: Produto
+    +altura: int
+    +esquerda: NoAVL
+    +direita: NoAVL
+    /chave: int
+  }
 }
 
-enum MotivoMovimentacao {
-  COMPRA
-  VENDA
-  PERDA
-  AJUSTE
-}
-
-enum StatusAlerta {
-  ATIVO
-  RESOLVIDO
-}
-
-class Perfil {
-  -idPerfil: number
-  -tipoPerfil: string
-}
-
-class Usuario {
-  -idUsuario: number
-  -nomeUsuario: string
-  -loginUsuario: string
-  -senhaHash: string
-  -ativo: boolean
-}
-
-class CategoriaProduto {
-  -idCategoriaProduto: number
-  -nome: string
-  -ativo: boolean
-}
-
-class Produto {
-  -idProduto: number
-  -descricao: string
-  -preco: number
-  -tipo: TipoProduto
-  -estoqueAtual: number
-  -estoqueMinimo: number
-  -ativo: boolean
-  +precisaRepor(): boolean
-}
-
-class Cliente {
-  -idCliente: number
-  -nome: string
-  -telefone: string
-  -ativo: boolean
-  +anonimizar(): void
-}
-
-class Fornecedor {
-  -idFornecedor: number
-  -nome: string
-  -telefone: string
-  -ativo: boolean
-}
-
-class Venda {
-  -idVenda: number
-  -dataVenda: Date
-  -valorTotal: number
-  +calcularTotal(): number
-}
-
-class ItemVenda {
-  -idItemVenda: number
-  -quantidade: number
-  -precoUnitario: number
-  +getSubtotal(): number
-}
-
-class MovimentacaoEstoque {
-  -idMovimentacao: number
-  -tipo: TipoMovimentacao
-  -motivo: MotivoMovimentacao
-  -quantidade: number
-  -dataHora: Date
-}
-
-class Alerta {
-  -idAlerta: number
-  -tipo: string
-  -dadosEntrada: string
-  -regra: string
-  -resultado: string
-  -status: StatusAlerta
-  -dataGeracao: Date
-  -dataResolucao: Date
-}
-
-class CategoriaDespesa {
-  -idCategoriaDespesa: number
-  -nome: string
-}
-
-class Despesa {
-  -idDespesa: number
-  -valor: number
-  -dataDespesa: Date
-  -descricao: string
-}
-
-class ArvoreAVL {
-  -raiz: NoAVL
-  +inserir(produto: Produto): void
-  +buscar(idProduto: number): NoAVL
-  +remover(idProduto: number): void
-  +atualizarQuantidade(idProduto: number, quantidade: number): void
-  +listarEmOrdem(): Produto[]
-  +buscarPorDescricao(texto: string): Produto[]
-  +gerarAlertas(): Produto[]
-  -rotacaoDireita(no: NoAVL): NoAVL
-  -rotacaoEsquerda(no: NoAVL): NoAVL
-}
-
-class NoAVL {
-  -produto: Produto
-  -altura: number
-  -esquerda: NoAVL
-  -direita: NoAVL
-}
-
-Perfil "1" -- "0..*" Usuario : classifica
-CategoriaProduto "1" -- "0..*" Produto : agrupa
-Usuario "1" -- "0..*" Venda : registra
-Cliente "0..1" -- "0..*" Venda : compra
+Perfil "1" -- "0..*" Usuario
+Usuario "1" -- "0..1" ControleAcesso
+CategoriaProduto "1" -- "0..*" Produto
+Usuario "1" -- "0..*" Venda : registra >
+Cliente "0..1" -- "0..*" Venda
 Venda "1" *-- "1..*" ItemVenda
 Produto "1" -- "0..*" ItemVenda
 Produto "1" -- "0..*" MovimentacaoEstoque
-Usuario "1" -- "0..*" MovimentacaoEstoque : realiza
-Fornecedor "0..1" -- "0..*" MovimentacaoEstoque : fornece
-Produto "1" -- "0..*" Alerta : gera
-CategoriaDespesa "1" -- "0..*" Despesa : classifica
-Usuario "1" -- "0..*" Despesa : registra
+Usuario "1" -- "0..*" MovimentacaoEstoque : realiza >
+Fornecedor "1" -- "0..*" MovimentacaoEstoque
+Produto "1" -- "0..*" Alerta
+CategoriaDespesa "1" -- "0..*" Despesa
+Usuario "1" -- "0..*" Despesa : registra >
 
 ArvoreAVL o-- "0..1" NoAVL : raiz
-NoAVL --> "0..2" NoAVL : filhos
+NoAVL o-- "0..2" NoAVL : filhos
 NoAVL --> "1" Produto
 @enduml

@@ -1,6 +1,6 @@
 // =====================================================================
 // Medição da Árvore AVL com os produtos do banco (Estrutura de Dados II)
-// Usado para preencher o Quadro 4 do relatório.
+// Usado para preencher o Quadro 5 do relatório.
 //
 // Rodar com o .env configurado:  npm run medir
 // =====================================================================

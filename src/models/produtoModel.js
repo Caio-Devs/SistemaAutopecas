@@ -47,7 +47,7 @@ async function buscarPorId(idProduto, conexao = pool) {
 /** Trava a linha do produto até o fim da transação (evita duas saídas ao mesmo tempo). */
 async function travarParaMovimentacao(conexao, idProduto) {
     const [linhas] = await conexao.query(
-        `SELECT id_produto, descricao, tipo, estoque_atual, ativo
+        `SELECT id_produto, descricao, tipo, preco, estoque_atual, ativo
            FROM produtos WHERE id_produto = ? FOR UPDATE`,
         [idProduto]
     );
