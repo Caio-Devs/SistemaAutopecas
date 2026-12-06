@@ -121,9 +121,9 @@ Todas as rotas começam com `/api`, respondem em JSON e, menos `/saude` e o logi
 
 | Pasta | Conteúdo |
 |---|---|
-| [ERS](docs/ERS%20%E2%80%93%20Especifica%C3%A7%C3%A3o%20de%20Requisitos%20de%20Software.md) | Especificação de requisitos de software |
+| [ERS](docs/ERS_CarWear.pdf) | Especificação de requisitos de software (v1.4) |
 | [design-de-software](docs/design-de-software/) | [Requisitos](docs/design-de-software/requisitos.md), [design](docs/design-de-software/design.md), [testes](docs/design-de-software/testes.md), [implantação](docs/design-de-software/implantacao.md), diagramas UML e [PDF](docs/design-de-software/pdf/diagramas_uml.pdf) |
-| [banco-de-dados](docs/banco-de-dados/) | Documento de banco de dados, DER e modelo do Workbench |
+| [banco-de-dados](docs/banco-de-dados/) | Documento de banco de dados, DER conceitual e lógico, modelo do Workbench e [evidências do banco rodando local](docs/banco-de-dados/evidencias-local/) |
 | [estrutura-de-dados](docs/estrutura-de-dados/) | Relatório técnico da árvore AVL |
 | [teoria-da-computacao](docs/teoria-da-computacao/) | Relatório de lógica e criptografia (RSA) |
 | [database/bd2](database/bd2/LEIA-ME.md) | Scripts de BD II para o MySQL local |
