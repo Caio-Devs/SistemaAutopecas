@@ -8,7 +8,6 @@ SET NAMES utf8mb4;
 USE autopecas;
 
 DROP FUNCTION IF EXISTS fn_total_venda;
-DROP FUNCTION IF EXISTS fn_situacao_estoque;
 DROP FUNCTION IF EXISTS fn_faturamento_periodo;
 
 DELIMITER $$
@@ -26,26 +25,7 @@ BEGIN
     RETURN v_total;
 END$$
 
--- Situação do estoque de um produto, com a mesma regra da árvore AVL (RN09).
-CREATE FUNCTION fn_situacao_estoque(p_id_produto INT)
-RETURNS VARCHAR(20)
-READS SQL DATA
-BEGIN
-    DECLARE v_tipo VARCHAR(10);
-    DECLARE v_atual INT;
-    DECLARE v_minimo INT;
-
-    SELECT tipo, estoque_atual, estoque_minimo
-      INTO v_tipo, v_atual, v_minimo
-      FROM produtos
-     WHERE id_produto = p_id_produto;
-
-    IF v_tipo IS NULL THEN RETURN 'INEXISTENTE'; END IF;
-    IF v_tipo = 'SERVICO' THEN RETURN 'SERVICO'; END IF;
-    IF v_atual = 0 THEN RETURN 'SEM ESTOQUE'; END IF;
-    IF v_atual <= v_minimo THEN RETURN 'CRITICO'; END IF;
-    RETURN 'NORMAL';
-END$$
+-- fn_situacao_estoque fica em database/rotinas/01.funcoes.sql (Octávio).
 
 -- Faturamento entre duas datas, incluindo o dia final (RF25).
 CREATE FUNCTION fn_faturamento_periodo(p_inicio DATE, p_fim DATE)
@@ -64,4 +44,4 @@ END$$
 DELIMITER ;
 
 -- Conferir:
-SELECT id_produto, descricao, fn_situacao_estoque(id_produto) AS situacao FROM produtos;
+SELECT fn_faturamento_periodo(CURDATE() - INTERVAL 30 DAY, CURDATE()) AS faturamento_30_dias;

@@ -25,19 +25,23 @@ O mesmo sistema roda nos dois: o que muda é só o arquivo `.env`.
 
 ## 2. Rodar os scripts de BD II (no Workbench, logado como root)
 
+Antes, dê dois cliques no schema `autopecas` (à esquerda, em **Schemas**), para ele ficar em negrito: os arquivos de `database/rotinas` não trazem `USE autopecas`.
+
 Abrir cada arquivo (**File → Open SQL Script**) e executar tudo (raio amarelo), **nesta ordem**:
 
 | Arquivo | O que cria | Regras |
 |---|---|---|
+| `../rotinas/01.funcoes.sql` | function `fn_situacao_estoque` (Octávio) | RN09, RN12 |
+| `../rotinas/02.views.sql` | view `vw_estoque_critico` (Octávio), que usa a function acima | RF28 |
 | `01_restricoes_e_indices.sql` | 7 CHECK e 4 índices por data/status | RN01, RN03, RN11, RNF16 |
-| `02_views.sql` | 5 views de relatório | RF20, RF25, RF26, RF28, RF31 |
-| `03_funcoes.sql` | 3 functions | RN02, RN09, RF25 |
+| `02_views.sql` | mais 4 views de relatório | RF20, RF25, RF26, RF31 |
+| `03_funcoes.sql` | mais 2 functions | RN02, RF25 |
 | `04_procedures.sql` | 4 procedures (venda com transação, entrada de estoque, anonimização, relatório) | RN02, RN03, RN04, RF11, RF33 |
 | `05_triggers.sql` | 3 triggers e a tabela `historico_preco` | RN07, RN09, RN11 |
 | `06_usuarios_e_permissoes.sql` | 3 papéis e 3 usuários com GRANT/REVOKE | RN05, RN06 |
 
-O `01` roda **uma vez** (se rodar de novo, avisa que já existe). Os outros podem ser rodados de novo sem problema.
-Se recriar o banco com `npm run banco -- --recriar`, rode os seis de novo.
+Os arquivos de `rotinas` vêm primeiro porque a permissão do `06` e o roteiro `08` usam a view e a function deles. O `01` roda **uma vez** (se rodar de novo, avisa que já existe). Os outros podem ser rodados de novo sem problema.
+Se recriar o banco com `npm run banco -- --recriar`, rode todos de novo, na mesma ordem.
 
 ## 3. Demonstrar
 

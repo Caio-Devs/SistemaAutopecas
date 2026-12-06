@@ -77,7 +77,7 @@ O passo a passo completo, inclusive a publicação no Render com o TiDB Cloud, e
 
 ## Banco de dados de BD II (MySQL local)
 
-O TiDB Cloud não aceita stored procedures, functions nem triggers. Por isso, os recursos de BD II ficam em [`database/bd2/`](database/bd2/LEIA-ME.md) e rodam no MySQL local, com o mesmo código do sistema:
+O TiDB Cloud não aceita stored procedures, functions nem triggers. Por isso, os recursos de BD II ficam em [`database/rotinas/`](database/rotinas/) e [`database/bd2/`](database/bd2/LEIA-ME.md) e rodam no MySQL local, com o mesmo código do sistema:
 
 - 7 restrições CHECK e 4 índices
 - 5 views de relatório
@@ -158,6 +158,7 @@ SistemaAutopecas/
 ├── database/
 │   ├── schema/            01.schema.sql (tabelas)
 │   ├── seed/              01.seed.sql (dados iniciais)
+│   ├── rotinas/           function e view do estoque crítico (MySQL local)
 │   ├── bd2/               views, procedures, functions, triggers e permissões
 │   └── instalar.js        usado pelo npm run banco
 ├── tests/                 testes e medição de desempenho da árvore AVL

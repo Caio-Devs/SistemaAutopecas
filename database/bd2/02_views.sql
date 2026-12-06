@@ -6,19 +6,7 @@
 SET NAMES utf8mb4;
 USE autopecas;
 
--- Produtos físicos e ativos no estoque mínimo ou abaixo dele (RN09, RF28).
-CREATE OR REPLACE VIEW vw_estoque_critico AS
-SELECT p.id_produto,
-       p.descricao,
-       c.nome                              AS categoria,
-       p.estoque_atual,
-       p.estoque_minimo,
-       p.estoque_minimo - p.estoque_atual  AS faltam_para_o_minimo
-  FROM produtos p
-  JOIN categorias_produto c ON c.id_categoria_produto = p.id_categoria_produto
- WHERE p.tipo = 'FISICO'
-   AND p.ativo = 1
-   AND p.estoque_atual <= p.estoque_minimo;
+-- vw_estoque_critico fica em database/rotinas/02.views.sql (Octávio).
 
 -- Cada item vendido com a venda, o cliente e o vendedor (RF20, RF37).
 CREATE OR REPLACE VIEW vw_vendas_detalhadas AS
@@ -69,4 +57,4 @@ SELECT mes,
  GROUP BY mes;
 
 -- Conferir:
-SELECT * FROM vw_estoque_critico;
+SELECT * FROM vw_resultado_mensal;

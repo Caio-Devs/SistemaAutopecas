@@ -13,7 +13,7 @@ SELECT * FROM vw_resultado_mensal;
 
 -- 2) FUNCTIONS --------------------------------------------------------
 SELECT id_produto, descricao, estoque_atual, estoque_minimo,
-       fn_situacao_estoque(id_produto) AS situacao
+       fn_situacao_estoque(tipo, estoque_atual, estoque_minimo) AS situacao
   FROM produtos;
 SELECT fn_faturamento_periodo(CURDATE() - INTERVAL 30 DAY, CURDATE()) AS faturamento_30_dias;
 
